@@ -2,10 +2,11 @@
 
 **Digitale Anzeigetafel für Apotheken und kleine Betriebe** · [MIT-Lizenz](LICENSE)
 
-Ein Mini-PC spielt Bilder, PDF-Seiten und Videos auf dem angeschlossenen
-Bildschirm ab. Das Team verwaltet die Wiedergabeliste über den Browser
-im lokalen Netz. Änderungen übernimmt die Anzeige automatisch. Für den
-laufenden Betrieb ist keine Internetverbindung erforderlich.
+Mit ApoDisplay verwaltet ihr Bilder, Videos und PDFs im Browser und legt
+fest, was auf dem Bildschirm in der Apotheke läuft. Ein Mini-PC übernimmt
+Änderungen automatisch und spielt die Inhalte im Vollbild in einer
+Endlosschleife ab. Verwaltung und Wiedergabe funktionieren im lokalen
+Netz auch ohne Internet.
 
 ## Funktionen
 
@@ -40,5 +41,3 @@ Nur in einem vertrauenswürdigen lokalen Netz betreiben. Die Anzeige und
 aktive Wiedergabedateien sind dort ohne Anmeldung erreichbar.
 
 [Bedienung](PROJEKT.md#bedienung) · [Terminalbefehle](PROJEKT.md#lokale-anzeige-steuern) · [Tests](PROJEKT.md#tests) · [Versionshistorie](CHANGELOG.md)
-
-Made by Alex mit ☕ ❤️ 🤖
