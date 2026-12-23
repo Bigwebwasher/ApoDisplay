@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ApoDisplay · Verwaltung</title>
+<link rel="stylesheet" href="/static/style.css">
+{% macro token() %}<input type="hidden" name="token" value="{{ session.token }}">{% endmacro %}
+<body>
+<header><strong><svg width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="var(--brand)"/><path fill="white" d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z"/><path fill="#d8efe4" d="M20 12Q19 5 27 5Q27 12 20 12"/></svg>ApoDisplay</strong>
+{% if not login %}
+<script defer data-idle="{{ idle_seconds }}" src="/static/session.js"></script>
+<nav aria-label="Hauptnavigation">
+{% for path, label in [('/', 'Wiedergabeliste'),('/mediathek','Mediathek'),('/bildschirm','Bildschirm'),('/system','System')] %}
+<a href="{{ path }}" {% if request.path==path %}aria-current="page"{% endif %}>{{ label }}</a>
+{% endfor %}
+<a href="/display" target="_blank" rel="noopener">Anzeige öffnen ↗</a>
+<form method="post" action="/logout">{{ token() }}<button>Abmelden</button></form>
+</nav>
+{% endif %}
+</header>
+<main>
+{% for msg in get_flashed_messages() %}<p role="status">{{ msg }}</p>{% endfor %}
+{% if login %}
+<form class="login" method="post">{{ token() }}
+<h1>Anmelden</h1>
+<label>Passwort<input type="password" name="password" required autofocus autocomplete="current-password"></label>
+<button class="add">Zur Verwaltung →</button></form>
+{% elif screen or system %}
+{% include 'operations.html' %}
+{% elif library %}
+{% include 'library.html' %}
+{% else %}
+{% include 'playlist.html' %}
+{% endif %}
+</main>
+</body></html>

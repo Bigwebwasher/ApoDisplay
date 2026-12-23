@@ -1,0 +1,13 @@
+[Unit]
+Description=ApoDisplay lokale Kiosksteuerung
+
+[Socket]
+ListenStream=/run/apodisplay-control.sock
+SocketMode=0660
+SocketGroup=apodisplay-web
+Accept=yes
+MaxConnections=1
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

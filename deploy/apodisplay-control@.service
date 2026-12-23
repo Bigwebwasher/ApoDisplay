@@ -1,0 +1,14 @@
+[Unit]
+Description=ApoDisplay Kioskaktion
+
+[Service]
+ExecStart=/usr/local/bin/apodisplay --socket
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+RuntimeMaxSec=25
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+CapabilityBoundingSet=CAP_SYS_TTY_CONFIG

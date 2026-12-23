@@ -1,0 +1,16 @@
+__pycache__/
+instance/
+.DS_Store
+.env
+.env.*
+*.log
+*.db
+*.db-*
+*.sqlite*
+*.zip
+*.pem
+*.crt
+*.key
+.venv/
+backups/
+uploads/

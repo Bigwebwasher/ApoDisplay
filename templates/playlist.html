@@ -1,0 +1,52 @@
+<div class="top">
+<div><h1>Wiedergabeliste</h1><div id="summary"></div></div>
+<a class="add" href="/mediathek">＋ Medien hinzufügen</a>
+</div>
+<noscript>Bitte JavaScript aktivieren, um die Wiedergabeliste zu bearbeiten.</noscript>
+<div class="cols">
+<section id="rows" aria-label="Medien" data-revision="{{ revision }}">
+{% for item in items %}
+<div class="entry" id="m{{ item.id }}" data-kind="{{ item.kind }}" data-pages="{{ item.pages }}" data-id="{{ item.id }}" data-seconds="{{ item.seconds }}">
+<div class="order">
+<button data-action="up" aria-label="{{ item.title }} nach oben">↑</button>
+<button data-action="down" aria-label="{{ item.title }} nach unten">↓</button>
+</div>
+<button class="pick">
+{% if items|length > 1 %}
+<i class="grip" aria-hidden="true" title="Zum Verschieben ziehen"></i>
+{% endif %}
+<img draggable="false" src="/thumb/{{ item.id }}" alt="" loading="lazy">
+<span><b>{{ item.title }}</b><small></small></span>
+</button>
+<button class="duration" aria-label="Dauer ändern für {{ item.title }}"></button>
+<button class="toggle" role="switch" aria-label="{{ item.title }} anzeigen" aria-checked="{{ 'true' if item.active else 'false' }}"><i></i><span></span></button>
+</div>
+{% else %}
+<div class="empty"><h2>Noch keine Medien</h2>Wähle „Medien hinzufügen“, um Medien aus der Mediathek auszuwählen.</div>
+{% endfor %}
+</section>
+<aside>
+<h2>Bildschirmvorschau</h2>
+<div id="art"><img alt="Vorschau" hidden><video muted playsinline hidden></video><span>ApoDisplay</span></div>
+<div class="line"><div id="progress"></div></div>
+<div class="controls">
+<button id="prev" aria-label="Zurück">❮</button>
+<button id="play" class="play" aria-label="Abspielen">▶</button>
+<button id="next" aria-label="Weiter">❯</button>
+<span id="time"></span>
+</div>
+<div id="details" hidden>
+<b id="name"></b><small id="position"></small>
+<div class="adjust">
+<label for="seconds"><span id="durationLabel">Dauer in Sek.</span></label>
+<button id="minus" aria-label="Eine Sekunde weniger">−</button>
+<input id="seconds" type="number" min="1" max="3600" required>
+<button id="plus" aria-label="Eine Sekunde mehr">+</button>
+</div>
+<button id="delete">Aus Liste entfernen</button>
+</div>
+</aside>
+</div>
+<footer><span id="note" role="status">Änderungen werden automatisch gespeichert.</span>
+<button id="undo" disabled>↶ Rückgängig</button></footer>
+<script src="/static/admin.js"></script>

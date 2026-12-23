@@ -1,0 +1,35 @@
+[Unit]
+Description=ApoDisplay Webdienst
+After=network.target
+StartLimitIntervalSec=0
+
+[Service]
+User=apodisplay-web
+Group=apodisplay-web
+WorkingDirectory=/opt/apodisplay/app
+StateDirectory=apodisplay
+StateDirectoryMode=0700
+RuntimeDirectory=apodisplay
+Environment=APO_DATA=/var/lib/apodisplay HOME=/run/apodisplay PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=-/etc/apodisplay.conf
+ExecStart=/usr/bin/gunicorn --bind 0.0.0.0:8080 --threads 4 --workers 1 "app:create_app()"
+Restart=always
+RestartSec=3
+TimeoutStopSec=45
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+IPAddressDeny=any
+IPAddressAllow=localhost 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16
+
+[Install]
+WantedBy=multi-user.target

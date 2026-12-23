@@ -1,0 +1,76 @@
+<div class="top">
+<div><h1>{{ 'Bildschirm' if screen else 'System' }}</h1>
+<div id="viewers" role="status">Verbindung wird geprüft …</div></div>
+</div>
+<div class="panels{% if system %} system-panels{% endif %}">
+{% if screen %}
+<section>
+<h2>Wiedergabe</h2>
+<form method="post" class="actions">{{ token() }}
+<button class="add" name="action" value="{{ 'resume' if config.paused else 'pause' }}">{{ 'Fortsetzen' if config.paused else 'Pausieren' }}</button>
+<button class="black" name="action" value="{{ 'show' if config.black else 'black' }}">{{ 'Schwarzbild aufheben' if config.black else 'Schwarzbild' }}</button>
+<button name="action" value="reload">Anzeige neu laden</button>
+</form>
+<p>{{ 'Schwarzbild aktiv. Die Wiedergabe ist angehalten.' if config.black else ('Wiedergabe pausiert.' if config.paused else 'Wiedergabe freigegeben.') }}</p>
+<div id="demo" class="{{ config.corner }}"><b>ApoDisplay</b><img alt="Logo" {% if config.logo %}src="/logo/{{ config.logo }}"{% endif %} {% if not config.visible %}hidden{% endif %}></div>
+<small>Beispiel für die Logoposition im Format 16:9</small>
+</section>
+<section>
+<h2>Gestaltung</h2>
+<form method="post" enctype="multipart/form-data" class="stack">{{ token() }}
+<label>Übergang<select name="effect">{% for val,text in [('none','Direkter Wechsel'),('fade','Sanft überblenden'),('slide','Sanft einschieben')] %}<option value="{{ val }}" {{ 'selected' if config.effect==val }}>{{ text }}</option>{% endfor %}</select></label>
+<div class="file"><label>Logo auswählen<input type="file" name="logo" accept="image/png,image/webp,image/jpeg"></label><output>{{ "Logo gespeichert" if config.logo else "Noch kein Logo" }}</output></div>
+<small>PNG, WebP oder JPG · möglichst mit transparentem Hintergrund</small>
+<label><input name="visible" type="checkbox" {{ 'checked' if config.visible }}> Logo einblenden</label>
+<label>Position<select name="corner">{% for val,text in [('tl','Oben links'),('tr','Oben rechts'),('bl','Unten links'),('br','Unten rechts')] %}<option value="{{ val }}" {{ 'selected' if config.corner==val }}>{{ text }}</option>{% endfor %}</select></label>
+<label>Breite<select name="size">{% for size in ['10','14','20'] %}<option value="{{ size }}" {{ 'selected' if config.size==size }}>{{ size }} %</option>{% endfor %}</select></label>
+<button name="action" value="design" class="add">Gestaltung speichern</button>
+</form>
+</section>
+{% if kiosk %}
+<section class="backup-panel" id="kiosk">
+<h2>Lokale Anzeige</h2>
+<p id="kiosk-state" role="status">Status wird geprüft …</p>
+<form action="/kiosk" method="post" class="actions">{{ token() }}
+<button name="action" value="start" class="add">Starten</button>
+<button name="action" value="restart">Neu starten</button>
+<button name="action" value="stop" data-confirm="Anzeige stoppen und das Terminal auf dem Bildschirm zeigen?">Stoppen</button>
+<button name="action" value="autostart {{ 'off' if kiosk.enabled else 'on' }}">Autostart {{ 'ausschalten' if kiosk.enabled else 'einschalten' }}</button>
+</form>
+<p>Beim Stoppen erscheint das Terminal. Die Verwaltung bleibt erreichbar. Der Autostart gilt ab dem nächsten Hochfahren.</p>
+</section>
+{% endif %}
+{% else %}
+<section><h2>Systemstatus</h2><dl id="metrics"></dl></section>
+<section><h2>Passwort ändern</h2>
+<form class="stack" action="/passwort" method="post">{{ token() }}
+<label>Bisheriges Passwort<input name="current" required autocomplete="current-password" type="password"></label>
+<label>Neues Passwort · mindestens 10 Zeichen<input name="new" required minlength="10" maxlength="256" type="password" autocomplete="new-password"></label>
+<label>Neues Passwort wiederholen<input name="repeat" required type="password" autocomplete="new-password"></label>
+<button class="add">Ändern und alle Sitzungen abmelden</button></form></section>
+<section class="backup-panel"><h2>Datensicherung</h2>
+<p>Medien, Liste und Gestaltung werden auf diesem Rechner gesichert. Das Passwort bleibt unverändert. ZIP-Dateien kannst du zusätzlich extern aufbewahren.</p>
+<form method="post">{{ token() }}<button class="add" name="action" value="backup">Jetzt sichern</button></form>
+{% for name in archives %}
+<form method="post" class="actions backup">{{ token() }}<input type="hidden" name="name" value="{{ name }}">
+<a href="/sicherung/{{ name }}">{{ name[:19]|replace('_',' · ') }} ↓ ZIP</a>
+<button name="action" value="restore" data-confirm="Medien und Gestaltung durch diese Sicherung ersetzen? Der bisherige Stand wird zuvor gesichert.">Wiederherstellen</button>
+<button class="danger" name="action" value="delete" data-confirm="Sicherung endgültig löschen?">Löschen</button>
+</form>
+{% endfor %}</section>
+<section class="log">
+<form method="post" class="top">{{ token() }}
+<h2>Fehlerprotokoll</h2>
+<button class="danger" name="action" value="clear_logs" {% if not has_logs %}disabled{% endif %}
+        data-confirm="Alle Fehlerprotokolle von ApoDisplay einschließlich älterer Protokolldateien endgültig löschen?">Protokolle löschen</button>
+</form>
+<pre>{{ errors|join('\n') or 'Keine Fehler protokolliert.' }}</pre></section>
+{% endif %}
+</div>
+{% if system %}
+<footer class="signature">
+  <b>Made by Alex</b>
+  <span>mit <span role="img" aria-label="Kaffee">☕</span>, <span role="img" aria-label="Liebe">💚</span> und <span role="img" aria-label="KI">🤖</span></span>
+</footer>
+{% endif %}
+<script src="/static/operations.js"></script>

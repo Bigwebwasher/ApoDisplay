@@ -1,0 +1,36 @@
+#!/bin/bash -p
+set -eu
+export PATH=/usr/sbin:/usr/bin
+unit=apodisplay-kiosk.service
+socket=false
+if [[ $# == 1 && $1 == --socket && $EUID == 0 ]]; then
+    socket=true
+    IFS= read -r -t 3 -n 32 action
+else
+    case "${1:-}" in
+        status)
+            [[ $# == 1 ]] || exit 2
+            echo "Anzeige: $(systemctl is-active "$unit")"
+            echo "Autostart: $(systemctl is-enabled "$unit")"
+            echo "Webdienst: $(systemctl is-active apodisplay.service)"
+            echo "Konsole: $(cat /sys/class/tty/tty0/active)"
+            exit 0 ;;
+        start|stop|restart) [[ $# == 1 ]] || exit 2; action=$1 ;;
+        autostart) [[ $# == 2 ]] || exit 2; action="autostart $2" ;;
+        *) echo "Aufruf: apodisplay {start|stop|restart|status|autostart on|autostart off}" >&2; exit 2 ;;
+    esac
+    if (( EUID != 0 )); then
+        exec sudo -- /usr/local/bin/apodisplay "$@"
+    fi
+fi
+
+# Only literal operations on the local kiosk. Never evaluate client input.
+case "$action" in
+    start) systemctl start "$unit"; chvt 7 ;;
+    stop) systemctl stop "$unit"; chvt 1 ;;
+    restart) systemctl restart "$unit" ;;
+    'autostart on') systemctl --quiet enable "$unit" ;;
+    'autostart off') systemctl --quiet disable "$unit" ;;
+    *) exit 2 ;;
+esac
+if $socket; then echo OK; else echo "ApoDisplay: $action ✓"; fi

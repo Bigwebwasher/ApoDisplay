@@ -1,0 +1,37 @@
+<div class="top">
+<div><h1>Mediathek</h1><small>{{ items|length }} Dateien · Nur aktivierte Medien erscheinen auf dem Bildschirm.</small></div>
+</div>
+<form id="upload" method="post" action="/upload" enctype="multipart/form-data">
+{{ token() }}
+<div class="file"><label>Datei auswählen<input required type="file" name="image" accept=".jpg,.jpeg,.png,.webp,.pdf,.mp4,.mov,.webm,.m4v"></label><output>oder Datei hier ablegen</output></div>
+<small>JPG, PNG, WebP · PDF bis 50 Seiten<br>MP4, MOV, M4V, WebM bis 10 Min. · ohne Ton<br>Maximal 256 MiB pro Datei</small>
+<button class="add">Hochladen</button>
+<span role="status" hidden>Datei wird verarbeitet …</span>
+</form>
+<div class="tools">
+<input type="search" placeholder="Medien durchsuchen" aria-label="Medien durchsuchen">
+<select aria-label="Medientyp"><option value="">Alle Medien</option><option value="image">Bilder</option><option value="pdf">PDF</option><option value="video">Videos</option></select>
+</div>
+<div class="library">
+{% for item in items %}
+<article data-id="{{ item.id }}" data-kind="{{ item.kind }}" data-pages="{{ item.pages }}">
+<button class="preview" aria-label="{{ item.title }} ansehen"><img src="/thumb/{{ item.id }}" alt="" loading="lazy">
+<span>{{ '▶ Video · ' ~ item.seconds ~ ' s' if item.kind=='video' else ('PDF · ' ~ item.pages ~ (' Seiten' if item.pages>1 else ' Seite') if item.kind=='pdf' else 'Bild') }}</span></button>
+<h2>{{ item.title }}</h2>
+<form action="/mediathek/{{ item.id }}" method="post">{{ token() }}
+{% if item.pos is not none %}
+<a href="/#m{{ item.id }}">✓ In der Liste · {{ 'aktiv' if item.active else 'ausgeblendet' }} ↗</a>
+{% else %}
+<button class="add" name="action" value="add">＋ Zur Liste</button>
+{% endif %}
+<button class="danger" name="action" value="delete">Löschen</button>
+</form>
+</article>
+{% endfor %}
+</div>
+<p id="empty" {% if items %}hidden{% endif %}>{{ 'Keine passenden Medien gefunden.' if items else 'Noch keine Medien. Wähle oben eine Datei zum Hochladen.' }}</p>
+<dialog aria-labelledby="title"><div class="top"><h2 id="title"></h2><button id="close">Schließen ✕</button></div>
+<img alt="Vorschau" hidden><video muted playsinline controls hidden></video>
+<div class="pages" hidden><button id="back">← Zurück</button><span></span><button id="forward">Weiter →</button></div>
+</dialog>
+<script src="/static/library.js"></script>
