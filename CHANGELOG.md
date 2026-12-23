@@ -1,5 +1,12 @@
 # Versionshistorie
 
+## 0.8.0
+
+- Einzelnes Installationspaket für Ubuntu Server 26.04 LTS auf ARM64 und amd64.
+- Installation mit Kiosk oder nur Webdienst, optional offline.
+- Versionsabfrage und manuelle Updates über stabile GitHub-Releases.
+- Updatesicherung mit automatischer Wiederherstellung bei Installationsfehlern.
+
 ## 0.7.1
 
 - Lokale Anzeige im Terminal und im Webbereich „Bildschirm“ steuern.

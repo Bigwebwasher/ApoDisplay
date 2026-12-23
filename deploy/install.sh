@@ -49,14 +49,18 @@ if [[ -d "$data" && ! -L "$data" && $(stat -c %U "$data") != apodisplay-web ]]; 
     chown -Rh apodisplay-web:apodisplay-web "$data"
 fi
 install -d -m 0700 -o apodisplay-web -g apodisplay-web "$data"
-if [[ -d "$target" ]]; then mv "$target" "$staging.previous"; fi
+if [[ -d "$target" ]]; then
+    mv "$target" "$staging.previous"
+fi
 mv "$staging" "$target"
 if [[ ! -e "$data/password" ]]; then
+    echo 'Erstes Verwaltungspasswort (bitte sicher aufbewahren)'
     (cd "$target" && runuser -u apodisplay-web -- env APO_DATA="$data" python3 -m flask --app app init)
 fi
+install -D -m 0755 deploy/apodisplay /usr/local/bin/apodisplay
+install -m 0644 deploy/update.py /opt/apodisplay/
 install -m 0644 deploy/apodisplay.service /etc/systemd/system/
 if $kiosk; then
-    install -D -m 0755 deploy/apodisplay /usr/local/bin/apodisplay
     install -m 0644 deploy/apodisplay-control.socket deploy/apodisplay-control@.service /etc/systemd/system/
     install -m 0644 deploy/kiosk.py /opt/apodisplay/
     install -m 0644 deploy/apodisplay-kiosk.service /etc/systemd/system/

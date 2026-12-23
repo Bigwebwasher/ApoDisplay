@@ -8,6 +8,9 @@ if [[ $# == 1 && $1 == --socket && $EUID == 0 ]]; then
     IFS= read -r -t 3 -n 32 action
 else
     case "${1:-}" in
+        version|check-update|update)
+            [[ $# == 1 ]] || exit 2
+            exec /usr/bin/python3 -I /opt/apodisplay/update.py "$1" ;;
         status)
             [[ $# == 1 ]] || exit 2
             echo "Anzeige: $(systemctl is-active "$unit")"
@@ -17,7 +20,7 @@ else
             exit 0 ;;
         start|stop|restart) [[ $# == 1 ]] || exit 2; action=$1 ;;
         autostart) [[ $# == 2 ]] || exit 2; action="autostart $2" ;;
-        *) echo "Aufruf: apodisplay {start|stop|restart|status|autostart on|autostart off}" >&2; exit 2 ;;
+        *) echo "Aufruf: apodisplay {start|stop|restart|status|version|check-update|update|autostart on|autostart off}" >&2; exit 2 ;;
     esac
     if (( EUID != 0 )); then
         exec sudo -- /usr/local/bin/apodisplay "$@"

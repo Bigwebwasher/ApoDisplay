@@ -1,4 +1,4 @@
-# ApoDisplay 0.7.1
+# ApoDisplay 0.8.0
 
 ## Start und Installation
 
@@ -63,61 +63,105 @@ sudo systemctl enable --now apodisplay apodisplay-kiosk
 
 ### Neuinstallation und Update
 
-Auf einem frischen Ubuntu im Projektverzeichnis ausführen. Für die einmalige
-Paketinstallation werden ein Paketarchiv oder vorbereitete Offlinepakete benötigt.
+Auf einem dedizierten Mini-PC mit Ubuntu Server 26.04 LTS (amd64 oder
+arm64) das geprüfte Paket `install.sh` mit sudo ausführen. Derselbe Befehl
+funktioniert im Quellverzeichnis. Benötigt werden Bash, Python 3, systemd,
+die Ubuntu-Paketquellen einschließlich Universe und für den Kiosk ein
+Grafikausgang mit freier Konsole tty7.
 
 ```sh
-sudo apt-get install python3-flask python3-pil gunicorn poppler-utils ffmpeg python3-psutil
-python3 -m unittest -v
-sudo bash deploy/install.sh
+sudo bash install.sh
 ```
 
-Das Skript erzeugt bei der ersten Einrichtung ein Verwaltungspasswort und gibt
-es einmal aus. Das Passwort sicher ablegen. Bei Updates zuerst das gesamte
-Datenverzeichnis im gestoppten Zustand sichern. Erneut install.sh ausführen.
-Ohne Option startet das Skript nur den Webdienst und ändert den Autostart
-nicht. Bei einer reinen Webinstallation nach dem Booten bei Bedarf
-`sudo systemctl start apodisplay` ausführen.
-Das vorherige Programmverzeichnis bleibt bei Updates unter /opt/apodisplay
-als release.*.previous liegen.
-
-Für eine einmalige Migration von 0.5.1 vorab eine vollständige Sicherung
-erstellen. Nur wenn /var/lib/apodisplay noch nicht existiert und auf demselben
-Dateisystem liegt, den bisherigen absoluten Pfad als Argument übergeben.
-Die Migration verschiebt die Daten, einschließlich Kennwort und Sitzungsdatei.
-
-```sh
-sudo bash deploy/install.sh /pfad/zur/bisherigen/instance
-```
+Der Installer prüft das System, installiert fehlende Pakete und startet
+Webdienst und Kiosk. Er zeigt das automatisch erzeugte Passwort einmalig an.
+Es gehört nicht in eine öffentlich lesbare Logdatei. Ohne Bildschirm bei
+der Erstinstallation `sudo bash install.sh --web-only` verwenden. Der
+Webdienst startet in beiden Fällen beim Hochfahren. Ein Update behält die
+Installationsart bei.
 
 ### Kiosk auf einem dedizierten Server
 
-Für den Kiosk die folgenden Pakete zusätzlich zu den Webpaketen installieren.
-Die Option `--kiosk` beim ersten Installieren und bei Updates verwenden.
-Die Konsole tty7 muss frei sein. Die Installation schaltet direkt darauf um.
-Zur Wartung SSH nutzen oder mit Strg+Alt+F1 zur Konsole wechseln und mit
-Strg+Alt+F7 zurück. Keine angemeldete Administrationskonsole offen lassen.
-
-```sh
-sudo apt-get install --no-install-recommends cage python3-gi gir1.2-webkit-6.0 \
-  gstreamer1.0-libav gstreamer1.0-plugins-good gstreamer1.0-plugins-base \
-  gstreamer1.0-plugins-bad fonts-dejavu-core libgl1-mesa-dri kbd dbus-user-session
-sudo bash deploy/install.sh --kiosk
-```
-
-Cage öffnet als Benutzer apodisplay-kiosk eine eigene Wayland-Sitzung ohne
-Desktop. /opt/apodisplay/kiosk.py zeigt die lokale Seite mit WebKitGTK an.
-Die Webanwendung und die Grafik laufen unter getrennten Dienstkonten.
-Beim Update von 0.6.0 übernimmt apodisplay-web das Datenverzeichnis.
-
-**Nur bei fehlender 3D-Unterstützung** wie in der VMware-Entwicklungs-VM
-vor dem Kioskstart /etc/apodisplay-kiosk.conf mit diesen Zeilen anlegen.
-Auf dem physischen Mini-PC zunächst ohne diese Datei testen.
+Cage startet auf tty7 als apodisplay-kiosk eine eigene Wayland-Sitzung.
+WebKitGTK lädt die lokale Anzeige. Für VMware mit vmwgfx richtet die
+Erstinstallation Software-Rendering in /etc/apodisplay-kiosk.conf ein.
+Eine vorhandene Konfiguration bleibt erhalten. Bei Bedarf die folgenden
+Werte für Software-Rendering verwenden und den Kiosk neu starten.
 
 ```ini
 WLR_RENDERER=pixman
 GSK_RENDERER=cairo
 WEBKIT_DISABLE_DMABUF_RENDERER=1
+```
+
+### Version und Aktualisierung
+
+```sh
+apodisplay version
+apodisplay check-update
+sudo apodisplay update
+```
+
+Nur die beiden letzten Befehle kontaktieren GitHub. Die Prüfung informiert
+über eine neuere stabile Version. Das Update lädt das zugehörige install.sh
+und vergleicht den SHA-256-Wert mit der GitHub-Release-API. Fehlende
+Prüfsummen, unpassende Versionen und Vorabversionen werden abgewiesen.
+Die Prüfsumme schützt vor Übertragungsfehlern. Sie ist keine unabhängige
+Signatur des Herausgebers. Die Vertrauensbasis ist das GitHub-Repository.
+
+**Wechsel von 0.7.1** · Einmal das neue Installationspaket ausführen.
+Danach sind die drei neuen Terminalbefehle vorhanden. Während des Updates
+sind Webverwaltung und Anzeige kurzzeitig unterbrochen.
+
+**USB und Offlinebetrieb** · Die erzeugte Datei `dist/install.sh` enthält
+die Anwendung und die Installationsskripte. Für eine Installation ohne
+Netz auf dem Ziel die Ubuntu-Pakete vorab bereitstellen und installieren.
+Das Skript listet fehlende Pakete auf und bricht im Offline-Modus vor dem
+Dienststopp ab. Das Betriebssystem und seine Pakete sind im Paket nicht enthalten.
+
+```sh
+sudo bash /pfad/zum/usb-stick/install.sh --offline
+```
+
+### Updatesicherung
+
+Bei Updates legt der Installer im gestoppten Zustand eine vollständige
+Kopie der Programmdateien, Dienstdefinitionen und Anwendungsdaten unter
+`/var/backups/apodisplay/update-…/` an. Die Verzeichnisstruktur entspricht
+den ursprünglichen Pfaden. Die Kopie enthält Passwort-Hash, Sitzungsschlüssel
+und vorhandene ZIP-Sicherungen. Nur für Administratoren zugänglich halten.
+Vorab freien Platz für eine vollständige Kopie einplanen. Sicherungen und
+ältere Programmverzeichnisse in /opt/apodisplay regelmäßig prüfen und
+bei Bedarf manuell bereinigen. Eine externe Sicherung bleibt sinnvoll.
+
+Schlägt der Programmwechsel oder der anschließende Funktionstest fehl,
+stellt das Skript die vorherigen Dateien und Dienste automatisch wieder her.
+Die Sicherung wird dabei zurückverschoben. Der fehlerhafte Stand liegt im
+Unterordner failed. Paketinstallationen von Ubuntu werden nicht zurückgesetzt.
+Ein Stromausfall während des Updates kann eine manuelle Reparatur erfordern.
+Direkte Aufrufe von deploy/install.sh umgehen diese Prüfungen und sind nur
+für die interne Installation vorgesehen.
+
+### Release vorbereiten
+
+```sh
+python3 -m unittest -q
+python3 deploy/build.py
+bash -n dist/install.sh
+```
+
+Das Buildskript verpackt eine feste Liste von Programmdateien und gibt
+die SHA-256-Prüfsumme der fertigen Datei aus. Für ein stabiles Release
+müssen die Versionsnummer in config.py und der Tag (z. B. v0.8.0) übereinstimmen.
+Die erzeugte Datei dist/install.sh als Release-Datei mit dem Namen install.sh
+hochladen. Das gleichnamige Startskript im Projektstamm benötigt den ganzen
+Quellordner und eignet sich nicht als einzelne Release-Datei.
+
+Der folgende Befehl für die Online-Erstinstallation führt das veröffentlichte Skript
+mit Administratorrechten aus. Nur bei Vertrauen in die Quelle verwenden.
+
+```sh
+curl -fsSL https://github.com/Bigwebwasher/ApoDisplay/releases/latest/download/install.sh | sudo bash
 ```
 
 ### Pfade und Netzwerk
@@ -239,7 +283,7 @@ WEBKIT_DISABLE_DMABUF_RENDERER=1
 
 ## Tests
 
-`python3 -m unittest -v` führt 28 Tests mit temporären Daten aus.
+`python3 -m unittest -v` führt 33 Tests mit temporären Daten aus.
 test_app.py prüft die Kernfunktionen. test_release.py deckt unter anderem
 Löschfehler, Wiederherstellung mit fehlenden Dateien, gleichzeitige Bedienung
 während der Sicherung, Sitzungen, Zwischenspeicherung und Speichergrenzen ab.
@@ -249,8 +293,12 @@ Zum Prüfen der Skripte mit installiertem Node.js im Projektverzeichnis:
 for file in static/*.js; do node --check "$file" || exit 1; done
 ```
 
-Auf der ARM64-VM mit Ubuntu Server 26.04.1 LTS wurden alle 28 Tests,
-Installation und Update mit --kiosk sowie ein vollständiger Neustart geprüft.
+Auf der ARM64-VM mit Ubuntu Server 26.04.1 LTS wurden alle 33 Tests und
+das Update von 0.7.1 geprüft. Die Web-Erstinstallation wurde mit separaten
+Pfaden und bereits vorhandenen Paketen getestet. Auf einem frisch installierten
+Ubuntu Server hat das Paket für 0.8.0 die Abhängigkeiten installiert und den
+Kiosk eingerichtet. Nach einem Neustart erschien das zuvor hochgeladene
+Testbild ohne Anmeldung erneut. Beide Bildschirmaufnahmen waren identisch.
 Bei 1280 × 800 wurden Bild, PDF, H.264-Video, Pause, Schwarzbild und
 Fortsetzen getestet. Die Wiedergabe kam nach Neustart des Webdienstes,
 Absturz und gezieltem Anhalten des WebKit-Prozesses selbstständig zurück.
