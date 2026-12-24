@@ -1,5 +1,10 @@
 # Versionshistorie
 
+## 0.8.3
+
+- Der Installer fordert Administratorrechte bei Bedarf selbst an.
+- Bei der Dienstprüfung entfallen zwei irrelevante XFS-Hinweise und die Ausgabe neu angelegter systemd-Verknüpfungen.
+
 ## 0.8.2
 
 - Den Webdienst ohne ungenutzten Gunicorn-Steuersocket starten.

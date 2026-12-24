@@ -34,6 +34,13 @@ def build():
 # ApoDisplay release. The last line starts installation only after a complete download.
 set -euo pipefail
 install_apodisplay() {{
+    local elevate=()
+    if (( EUID != 0 )); then
+        command -v sudo >/dev/null || {{ echo 'Bitte sudo installieren oder als root starten.' >&2; return 1; }}
+        elevate=(sudo --)
+    fi
+    "${{elevate[@]}}" /bin/bash -s -- "$@" <<'APODISPLAY_INSTALL'
+    set -euo pipefail
     umask 077
     tmp=$(mktemp -d)
     trap 'rm -rf -- "$tmp"' EXIT
@@ -44,6 +51,7 @@ install_apodisplay() {{
     tar -xzf package.tgz
     umask 022
     bash ./install.sh "$@" </dev/null
+APODISPLAY_INSTALL
 }}
 install_apodisplay "$@"
 """

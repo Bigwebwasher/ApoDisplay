@@ -27,8 +27,12 @@ und führt dessen Installer mit Administratorrechten aus. Verwendet ihn nur,
 wenn ihr der Quelle vertraut.
 
 ```sh
-curl -fsSL https://github.com/Bigwebwasher/ApoDisplay/releases/latest/download/install.sh | sudo bash
+curl -fsSL https://github.com/Bigwebwasher/ApoDisplay/releases/latest/download/install.sh | bash
 ```
+
+Ab Version 0.8.3 fordert der Installer die nötigen Rechte selbst an.
+Wenn sudo nach einem Passwort fragt, gebt euer Ubuntu-Passwort ein.
+Während der Eingabe zeigt das Terminal keine Zeichen an.
 
 Der Installer richtet fehlende Pakete, Webverwaltung und Vollbildanzeige
 mit Autostart ein.
@@ -108,7 +112,7 @@ herunterladen und per USB-Stick übertragen. Im Ordner mit dieser Datei
 folgenden Befehl ausführen:
 
 ```sh
-sudo bash install.sh --offline
+bash install.sh --offline
 ```
 
 Die Ubuntu-Pakete müssen bereits installiert sein. Der Installer listet

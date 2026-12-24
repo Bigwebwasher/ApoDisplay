@@ -116,19 +116,20 @@ Terminal und mit Strg+Alt+F7 zurück. Per SSH sind `sudo chvt 1` und
 ### Neuinstallation und Update
 
 Auf einem dedizierten Mini-PC mit Ubuntu Server 26.04 LTS (amd64 oder
-arm64) das geprüfte Paket `install.sh` mit sudo ausführen. Derselbe Befehl
-funktioniert im Quellverzeichnis. Benötigt werden Bash, Python 3, systemd,
+arm64) das geprüfte Paket `install.sh` ausführen. Ab 0.8.3 fordert es bei
+Bedarf über sudo Administratorrechte an. Dazu das Ubuntu-Passwort eingeben.
+Derselbe Befehl funktioniert im Quellverzeichnis. Benötigt werden Bash, Python 3, systemd,
 die Ubuntu-Paketquellen einschließlich Universe und für den Kiosk ein
 Grafikausgang mit freier Konsole tty7.
 
 ```sh
-sudo bash install.sh
+bash install.sh
 ```
 
 Der Installer prüft das System, installiert fehlende Pakete und startet
 Webdienst und Kiosk. Er zeigt das automatisch erzeugte Passwort einmalig an.
 Es gehört nicht in eine öffentlich lesbare Logdatei. Ohne Bildschirm bei
-der Erstinstallation `sudo bash install.sh --web-only` verwenden. Der
+der Erstinstallation `bash install.sh --web-only` verwenden. Der
 Webdienst startet in beiden Fällen beim Hochfahren. Ein Update behält die
 Installationsart bei.
 
@@ -242,7 +243,7 @@ Das Skript listet fehlende Pakete auf und bricht im Offline-Modus vor dem
 Dienststopp ab. Das Betriebssystem und seine Pakete sind im Paket nicht enthalten.
 
 ```sh
-sudo bash /pfad/zum/usb-stick/install.sh --offline
+bash /pfad/zum/usb-stick/install.sh --offline
 ```
 
 ### Updatesicherung
@@ -283,7 +284,7 @@ Der folgende Befehl für die Online-Erstinstallation führt das veröffentlichte
 mit Administratorrechten aus. Nur bei Vertrauen in die Quelle verwenden.
 
 ```sh
-curl -fsSL https://github.com/Bigwebwasher/ApoDisplay/releases/latest/download/install.sh | sudo bash
+curl -fsSL https://github.com/Bigwebwasher/ApoDisplay/releases/latest/download/install.sh | bash
 ```
 
 ### Pfade und Netzwerk

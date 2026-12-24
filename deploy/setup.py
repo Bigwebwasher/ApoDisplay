@@ -203,7 +203,7 @@ def install(args):
         if existing and display:
             call("systemctl", "start", KIOSK)
         if not existing and not kiosk:
-            call("systemctl", "enable", WEB)
+            call("systemctl", "--quiet", "enable", WEB)
         progress("verify")
         verify(display)
         if existing and not running and not display:

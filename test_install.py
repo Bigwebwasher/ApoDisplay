@@ -103,11 +103,30 @@ class InstallerTest(unittest.TestCase):
             update.update(False)
             self.assertEqual(run.call_args.args[0][-2:], ["--expected", "0.10.0"])
 
+    def test_release_entrypoint(self):
+        # Exercise the real pipe and archive with a harmless stand-in for setup.
+        with TemporaryDirectory() as tmp, patch.object(build, "ROOT", Path(tmp)), \
+                patch.object(build, "FILES", ["install.sh"]):
+            Path(tmp, "install.sh").write_text('echo "args: $*"\n')
+            script = build.build()
+        stub = 'sudo() { echo requested; shift; "$@"; }\n'
+        for uid in (0, 1000):
+            result = subprocess.run(["bash", "-s", "--", "--offline", "--web-only"],
+                                    input=stub + script.replace("EUID", str(uid)),
+                                    capture_output=True, text=True, check=True)
+            self.assertEqual(result.stdout.count("requested"), int(uid != 0))
+            self.assertIn("args: --offline --web-only", result.stdout)
+        refused = subprocess.run(["bash"], input='sudo() { return 7; }\n' +
+                                 script.replace("EUID", "1000"), capture_output=True, text=True)
+        self.assertEqual(refused.returncode, 7)
+        self.assertNotIn("args:", refused.stdout)
+
     def test_installer_integrity(self):
         script = build.build()
         self.assertEqual(script, build.build())
         damaged = script.replace("H4sI", "H4sJ", 1)
         self.assertNotEqual(script, damaged)
-        result = subprocess.run(["bash", "-s", "--", "--help"], input=damaged,
+        result = subprocess.run(["bash", "-s", "--", "--help"], input=damaged.replace("EUID", "0"),
                                 capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
+        self.assertIn("package.tgz", result.stdout + result.stderr)

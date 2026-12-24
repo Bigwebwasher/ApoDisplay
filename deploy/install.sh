@@ -22,17 +22,21 @@ service_user() {
         { echo "Dienstkonto $1 ist bereits anderweitig belegt." >&2; exit 1; }
 }
 service_user apodisplay-web "$data"
+units=(deploy/apodisplay.service)
 if $kiosk; then
     first_kiosk=true
     if [[ -f /etc/systemd/system/apodisplay-kiosk.service ]]; then first_kiosk=false; fi
     service_user apodisplay-kiosk /run/apodisplay-kiosk
     command -v cage >/dev/null
     python3 -c 'import gi; gi.require_version("WebKit", "6.0"); from gi.repository import WebKit'
-    systemd-analyze --no-pager verify deploy/apodisplay-kiosk.service
+    units+=(deploy/apodisplay-kiosk.service)
 fi
 python3 -c 'import flask, psutil, PIL, sqlite3'
 for binary in gunicorn ffmpeg ffprobe pdftoppm pdfinfo; do command -v "$binary" >/dev/null; done
-systemd-analyze --no-pager verify deploy/apodisplay.service
+# Keep dependency checks and the verifier's exit status (pipefail).
+# Ignore only the obsolete CPUAccounting setting shipped by xfsprogs.
+LC_ALL=C systemd-analyze --no-pager verify "${units[@]}" 2>&1 |
+    sed -E '\@^/usr/lib/systemd/system/(xfs_scrub_all\.service|system-xfs_scrub\.slice):[0-9]+: Support for option CPUAccounting= has been removed and it is ignored$@d' >&2
 # Copy code before stopping the previous service.
 install -d -o root -g root -m 0755 /opt/apodisplay
 staging=$(mktemp -d /opt/apodisplay/release.XXXXXXXX)
@@ -66,13 +70,13 @@ if $kiosk; then
     install -m 0644 deploy/apodisplay-kiosk.service /etc/systemd/system/
 fi
 systemctl daemon-reload
-systemctl enable --now apodisplay-update.socket
+systemctl --quiet enable --now apodisplay-update.socket
 systemctl start apodisplay
-systemctl is-active apodisplay
+systemctl --quiet is-active apodisplay || { echo 'Webdienst ist nicht aktiv.' >&2; exit 1; }
 if $kiosk; then
-    systemctl enable --now apodisplay-control.socket
+    systemctl --quiet enable --now apodisplay-control.socket
     if $first_kiosk; then
-        systemctl enable apodisplay apodisplay-kiosk
+        systemctl --quiet enable apodisplay apodisplay-kiosk
         systemctl start apodisplay-kiosk
     else
         systemctl try-restart apodisplay-kiosk
