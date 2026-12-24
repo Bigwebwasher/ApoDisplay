@@ -180,6 +180,9 @@ PY
 ### Kiosk auf einem dedizierten Server
 
 Cage startet auf tty7 als apodisplay-kiosk eine eigene Wayland-Sitzung.
+Vor dem Start erzeugt der Dienst unter `/run/apodisplay-kiosk/icons`
+einen transparenten Mauszeiger für Cage. GTK und die Anzeigeseite
+blenden den Zeiger ebenfalls aus. Die Einstellung gilt nur im Kiosk.
 Der Kioskdienst deaktiviert in dieser Sitzung die Anbindung an den
 Barrierefreiheitsbus AT-SPI mit `GTK_A11Y=none` und einer leeren
 `WEBKIT_A11Y_BUS_ADDRESS`. Das betrifft nur die lokale Vollbildanzeige.

@@ -2,7 +2,23 @@
 import os
 import select
 import signal
+import struct
 import sys
+from pathlib import Path
+
+
+def prepare_cursor(root):
+    # One Xcursor image: nominal size 24, 1x1 transparent ARGB pixel.
+    image = 0xfffd0002
+    data = struct.pack("<4s16I", b"Xcur", 16, 0x10000, 1,
+                       image, 24, 28,
+                       36, image, 24, 1, 1, 1, 0, 0, 0, 0)
+    # Cage 0.2.1 requests a theme named left_ptr even with XCURSOR_THEME set.
+    for theme in ("left_ptr", "default"):
+        folder = root / theme / "cursors"
+        folder.mkdir(parents=True, exist_ok=True)
+        for name in ("left_ptr", "default", "arrow"):
+            (folder / name).write_bytes(data)
 
 
 def supervise():
@@ -36,6 +52,8 @@ def run(heartbeat):
         window = Gtk.ApplicationWindow(application=app)
         window.set_decorated(False)
         view = WebKit.WebView()
+        window.set_cursor_from_name("none")
+        view.set_cursor_from_name("none")
         view.get_settings().set_media_playback_requires_user_gesture(False)
         view.connect("context-menu", lambda *_: True)
         view.connect("web-process-terminated", lambda *_: app.quit())
@@ -53,4 +71,7 @@ def run(heartbeat):
 
 
 if __name__ == "__main__":
-    run(supervise())
+    if sys.argv[1:] == ["--prepare-cursor"]:
+        prepare_cursor(Path(os.environ["XCURSOR_PATH"]))
+    else:
+        run(supervise())

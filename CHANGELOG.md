@@ -1,5 +1,9 @@
 # Versionshistorie
 
+## 0.8.6
+
+- Mauszeiger auch beim Start der lokalen Vollbildanzeige ausblenden. Die Mausbedienung der Webverwaltung bleibt unverändert.
+
 ## 0.8.5
 
 - GTK und WebKit greifen in der lokalen Kiosksitzung nicht mehr auf den fehlenden Barrierefreiheitsbus zu.

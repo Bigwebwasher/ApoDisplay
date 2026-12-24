@@ -20,6 +20,8 @@ Environment=HOME=/run/apodisplay-kiosk XDG_SESSION_TYPE=wayland GDK_BACKEND=wayl
 # The dedicated kiosk session has no AT-SPI bus. WebKit has its own client.
 Environment=GTK_A11Y=none WEBKIT_A11Y_BUS_ADDRESS=
 EnvironmentFile=-/etc/apodisplay-kiosk.conf
+Environment=XCURSOR_PATH=/run/apodisplay-kiosk/icons XCURSOR_THEME=default
+ExecStartPre=/usr/bin/python3 /opt/apodisplay/kiosk.py --prepare-cursor
 ExecStartPre=+/usr/bin/chvt 7
 ExecStart=/usr/bin/cage -s -- /usr/bin/python3 /opt/apodisplay/kiosk.py
 # Stop the entire PAM session together. The tty hangup may have closed it already.

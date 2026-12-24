@@ -8,10 +8,24 @@ import subprocess
 import unittest
 from unittest.mock import patch
 
-from deploy import build, setup, update
+from deploy import build, kiosk, setup, update
 
 
 class InstallerTest(unittest.TestCase):
+    def test_kiosk_cursor(self):
+        import struct
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "icons"
+            kiosk.prepare_cursor(root)
+            kiosk.prepare_cursor(root)
+            for theme in ("default", "left_ptr"):
+                for name in ("default", "left_ptr", "arrow"):
+                    data = (root / theme / "cursors" / name).read_bytes()
+                    self.assertEqual(data[:4], b"Xcur")
+                    offset = struct.unpack_from("<I", data, 24)[0]
+                    self.assertEqual(struct.unpack_from("<II", data, offset + 16), (1, 1))
+                    self.assertEqual(data[offset + 36:], bytes(4))
+
     def test_backup_same_names_and_rollback(self):
         with TemporaryDirectory() as tmp, patch.object(setup, "BACKUPS", Path(tmp) / "backups"):
             data = Path(tmp) / "data/apodisplay"
