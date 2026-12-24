@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 import secrets
@@ -29,6 +30,34 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from backup import Backups
 from config import VERSION, RESERVE
 import storage
+
+
+UPDATE_SOCKET = Path("/run/apodisplay-update.sock")
+UPDATE_STATE = Path("/var/lib/apodisplay-updates/status.json")
+
+
+def software_status():
+    state = {}
+    try:
+        state = json.loads(UPDATE_STATE.read_text())
+    except (OSError, ValueError):
+        pass
+    if state.get("phase") not in (None, "current", "available", "done", "error"):
+        if not psutil.pid_exists(state.get("worker", -1)):
+            state = {"phase": "error", "error": "Auftrag unterbrochen. Bitte erneut prüfen."}
+    elif state.get("target") and state.get("phase") in ("available", "error"):
+        if tuple(map(int, state["target"].split("."))) <= tuple(map(int, VERSION.split("."))):
+            state = {}
+    return dict(state, installed=VERSION, enabled=UPDATE_SOCKET.is_socket())
+
+
+def request_update(command):
+    with socket.socket(socket.AF_UNIX) as client:
+        client.settimeout(5)
+        client.connect(str(UPDATE_SOCKET))
+        client.sendall(command.encode() + b"\n")
+        with client.makefile("rb") as response:
+            return response.readline(16) == b"OK\n"
 
 
 CONTROL = Path("/run/apodisplay-control.sock")
@@ -144,6 +173,27 @@ def register(app, root, db, password, playlist):
             abort(404)
         return send_from_directory(root, uid + ".png")
 
+    app.jinja_env.globals["software_status"] = software_status
+
+    @app.post("/software")
+    def software():
+        action = request.form["action"]
+        if action == "install":
+            info = software_status()
+            if (info.get("phase") != "available" or not info.get("digest")
+                    or request.form.get("target") != info.get("target")
+                    or request.form.get("digest") != info["digest"]):
+                abort(409)
+            action = f'install {info["target"]} {info["digest"]}'
+        elif action != "check":
+            abort(400)
+        try:
+            if not request_update(action):
+                return jsonify(error="Ein Update läuft oder das Angebot hat sich geändert."), 409
+        except OSError:
+            return jsonify(error="Updatedienst nicht erreichbar."), 503
+        return jsonify(software_status()), 202
+
     @app.get("/status")
     def status():
         rows = []
@@ -173,6 +223,7 @@ def register(app, root, db, password, playlist):
             rows.append(f"{ip} · {label}" + ("" if mode == "black" else " · " + text))
         return jsonify(
             viewers=rows, metrics=metrics(root) if request.args.get("metrics") else {},
+            software=software_status() if request.args.get("metrics") else None,
             kiosk=kiosk_status() if request.args.get("kiosk") else None,
         )
 

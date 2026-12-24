@@ -18,9 +18,8 @@ Netz auch ohne Internet.
 
 ## Installation
 
-Für einen Mini-PC mit **Ubuntu Server 26.04 LTS** auf ARM64 oder x86-64.
-Die Neuinstallation und der automatische Kioskstart wurden in einer
-ARM64-VM getestet. Der Praxistest auf x86-64 steht noch aus.
+**Voraussetzungen** · Ubuntu Server 26.04 LTS (ARM64 oder x86-64),
+Python 3 und systemd. Für den Kiosk wird ein Grafikausgang benötigt.
 
 Für die Online-Installation braucht ihr `curl`, Internetzugang und sudo-Rechte.
 Der Befehl lädt das [aktuelle stabile Release](https://github.com/Bigwebwasher/ApoDisplay/releases/latest)
@@ -47,6 +46,16 @@ aktive Wiedergabedateien sind dort ohne Anmeldung erreichbar.
 
 ## Updates
 
+Unter **System → Software-Update** auf **Nach Updates suchen** klicken.
+Bei einer neuen Version die Änderungen aufklappen, **Update installieren**
+wählen und bestätigen. Die Seite verbindet sich nach dem Neustart des
+Webdienstes wieder. Die Prüfung startet nur auf Anforderung.
+
+Fehlt die Updatekarte, einmal im Terminal `sudo apodisplay update` ausführen.
+Ist auch dieser Befehl noch nicht vorhanden, den Installationsbefehl verwenden.
+
+### Update im Terminal
+
 Installierte Version anzeigen und auf ein neues stabiles Release prüfen:
 
 ```sh
@@ -66,10 +75,6 @@ Schlägt der Programmwechsel oder der Funktionstest fehl, versucht der
 Installer, den vorherigen Stand wiederherzustellen. Vor dem Update eine
 externe Sicherung anlegen und [Speicherbedarf prüfen](PROJEKT.md#updatesicherung).
 
-**Von 0.7.1 wechseln** · Führt einmal den Installationsbefehl oben aus.
-Ab 0.8.0 stehen die Updatebefehle zur Verfügung. Es gibt keine automatische
-Updateprüfung im Hintergrund.
-
 ### Offline installieren oder aktualisieren
 
 Auf einem anderen Rechner die Datei [install.sh aus dem Release](https://github.com/Bigwebwasher/ApoDisplay/releases/latest/download/install.sh)
@@ -84,4 +89,44 @@ Die Ubuntu-Pakete müssen bereits installiert sein. Der Installer listet
 fehlende Pakete auf. Für eine Erstinstallation ohne angeschlossenen
 Bildschirm zusätzlich `--web-only` angeben.
 
-[Bedienung](PROJEKT.md#bedienung) · [Terminalbefehle](PROJEKT.md#lokale-anzeige-steuern) · [Tests](PROJEKT.md#tests) · [Versionshistorie](CHANGELOG.md)
+## Terminalbefehle
+
+Die Befehle funktionieren direkt am Mini-PC oder per SSH. Für Änderungen
+an der Anzeige fragt ApoDisplay bei Bedarf nach dem sudo-Passwort.
+Die Kioskbefehle setzen eine Installation mit Bildschirmausgabe voraus.
+
+| Befehl | Wirkung |
+| --- | --- |
+| `apodisplay status` | Zustand von Anzeige, Autostart und Webdienst sowie aktive Konsole anzeigen |
+| `apodisplay stop` | Anzeige beenden und zum Terminal auf tty1 wechseln |
+| `apodisplay start` | Anzeige starten und auf tty7 einblenden |
+| `apodisplay restart` | Anzeige neu starten |
+| `apodisplay autostart off` | Automatischen Start der Anzeige beim Hochfahren ausschalten |
+| `apodisplay autostart on` | Automatischen Start der Anzeige beim Hochfahren einschalten |
+| `apodisplay version` | Installierte Version anzeigen |
+| `apodisplay check-update` | Auf GitHub nach einer neueren stabilen Version suchen |
+| `sudo apodisplay update` | Verfügbares Update herunterladen, prüfen und installieren |
+
+**Nur bis zum Neustart deaktivieren** · Bei aktivem Autostart genügt
+`apodisplay stop`. Die Webverwaltung bleibt erreichbar. Auf tty1 wird
+auch eine offene Terminalsitzung sichtbar. Für eine dunkle Anzeige im
+öffentlichen Bereich stattdessen **Bildschirm → Schwarzbild** wählen.
+
+**Anzeige sofort und dauerhaft deaktivieren**
+
+```sh
+apodisplay autostart off
+apodisplay stop
+```
+
+**Anzeige und Autostart wieder einschalten**
+
+```sh
+apodisplay autostart on
+apodisplay start
+```
+
+Die Autostart-Einstellung allein ändert die laufende Wiedergabe nicht.
+[Auch den Webdienst abschalten, Dienste prüfen und Protokolle lesen](PROJEKT.md#dienste-und-diagnose).
+
+[Bedienung](PROJEKT.md#bedienung) · [Terminalbefehle](#terminalbefehle) · [Tests](PROJEKT.md#tests) · [Versionshistorie](CHANGELOG.md)

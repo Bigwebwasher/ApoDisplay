@@ -1,0 +1,11 @@
+[Unit]
+Description=ApoDisplay Updateauftrag
+
+[Service]
+ExecStart=/usr/bin/python3 -I /opt/apodisplay/update.py --socket
+StandardInput=socket
+StandardOutput=journal
+StandardError=journal
+PrivateTmp=yes
+StateDirectory=apodisplay-updates
+StateDirectoryMode=0755

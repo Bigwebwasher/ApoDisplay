@@ -1,5 +1,12 @@
 # Versionshistorie
 
+## 0.8.1
+
+- Unter „System“ nach stabilen Releases suchen, Änderungen lesen und Updates bestätigen.
+- Verfügbare Updates am grünen Punkt in der Navigation erkennen.
+- Fortschritt verfolgen und nach einem Dienstneustart automatisch wieder verbinden.
+- Terminalbefehle zum Abschalten, Einschalten und zur Diagnose nachschlagen.
+
 ## 0.8.0
 
 - Einzelnes Installationspaket für Ubuntu Server 26.04 LTS auf ARM64 und amd64.

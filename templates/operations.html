@@ -48,6 +48,21 @@
 <label>Neues Passwort · mindestens 10 Zeichen<input name="new" required minlength="10" maxlength="256" type="password" autocomplete="new-password"></label>
 <label>Neues Passwort wiederholen<input name="repeat" required type="password" autocomplete="new-password"></label>
 <button class="add">Ändern und alle Sitzungen abmelden</button></form></section>
+<section class="backup-panel" id="software">
+<h2>Software-Update</h2>
+<div class="release-info">
+<div>Installiert<b id="installed"></b></div>
+<div>Verfügbar<b id="available"></b></div>
+<div>Letzte Prüfung<b id="checked"></b></div>
+</div>
+<div role="status" id="update-message">Status wird geladen …</div>
+<progress id="update-progress" hidden max="7"></progress>
+<details id="release-details" hidden><summary>Was ist neu?</summary><pre></pre></details>
+<form class="actions" action="/software" method="post">{{ token() }}
+<button name="action" value="check" disabled>Nach Updates suchen</button>
+<button name="action" class="add" value="install" hidden>Update installieren</button>
+</form>
+</section>
 <section class="backup-panel"><h2>Datensicherung</h2>
 <p>Medien, Liste und Gestaltung werden auf diesem Rechner gesichert. Das Passwort bleibt unverändert. ZIP-Dateien kannst du zusätzlich extern aufbewahren.</p>
 <form method="post">{{ token() }}<button class="add" name="action" value="backup">Jetzt sichern</button></form>

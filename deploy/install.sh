@@ -59,13 +59,14 @@ if [[ ! -e "$data/password" ]]; then
 fi
 install -D -m 0755 deploy/apodisplay /usr/local/bin/apodisplay
 install -m 0644 deploy/update.py /opt/apodisplay/
-install -m 0644 deploy/apodisplay.service /etc/systemd/system/
+install -m 0644 deploy/apodisplay.service deploy/apodisplay-update.socket deploy/apodisplay-update@.service /etc/systemd/system/
 if $kiosk; then
     install -m 0644 deploy/apodisplay-control.socket deploy/apodisplay-control@.service /etc/systemd/system/
     install -m 0644 deploy/kiosk.py /opt/apodisplay/
     install -m 0644 deploy/apodisplay-kiosk.service /etc/systemd/system/
 fi
 systemctl daemon-reload
+systemctl enable --now apodisplay-update.socket
 systemctl start apodisplay
 systemctl is-active apodisplay
 if $kiosk; then

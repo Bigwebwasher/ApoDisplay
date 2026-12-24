@@ -1,9 +1,6 @@
-# ApoDisplay 0.8.0
+# ApoDisplay
 
 ## Start und Installation
-
-ApoDisplay wurde unter Ubuntu Server 26.04.1 LTS auf ARM64 getestet.
-Der Praxistest auf einem x86-64-Mini-PC steht noch aus.
 
 Die lokale IPv4-Adresse mit `hostname -I` ermitteln und im Browser
 anstelle von `SERVER-IP` einsetzen.
@@ -19,47 +16,102 @@ Bildschirm starten, stoppen und neu starten. Die Seite zeigt den Zustand und
 die Autostart-Einstellung an. Die gleichen Aktionen stehen per SSH oder an
 der Konsole zur Verfügung. Änderungen benötigen sudo, der Status ist frei lesbar.
 
+### Terminalbefehle
+
+Die Befehle funktionieren direkt am Mini-PC oder per SSH. Für Änderungen
+an der Anzeige fragt ApoDisplay bei Bedarf nach dem sudo-Passwort.
+Die Kioskbefehle setzen eine Installation mit Bildschirmausgabe voraus.
+
 | Befehl | Wirkung |
 | --- | --- |
-| `apodisplay status` | Anzeige, Autostart, Webdienst und aktive Konsole anzeigen |
-| `apodisplay stop` | Kiosk beenden und zum Terminal auf tty1 wechseln |
-| `apodisplay start` | Kiosk starten und auf tty7 anzeigen |
-| `apodisplay restart` | Kiosk neu starten |
-| `apodisplay autostart off` | Ab dem nächsten Hochfahren im Terminal bleiben |
-| `apodisplay autostart on` | Ab dem nächsten Hochfahren den Kiosk starten |
+| `apodisplay status` | Zustand von Anzeige, Autostart und Webdienst sowie aktive Konsole anzeigen |
+| `apodisplay stop` | Anzeige beenden und zum Terminal auf tty1 wechseln |
+| `apodisplay start` | Anzeige starten und auf tty7 einblenden |
+| `apodisplay restart` | Anzeige neu starten |
+| `apodisplay autostart off` | Automatischen Start der Anzeige beim Hochfahren ausschalten |
+| `apodisplay autostart on` | Automatischen Start der Anzeige beim Hochfahren einschalten |
+| `apodisplay version` | Installierte Version anzeigen |
+| `apodisplay check-update` | Auf GitHub nach einer neueren stabilen Version suchen |
+| `sudo apodisplay update` | Verfügbares Update herunterladen, prüfen und installieren |
 
-Die Autostart-Befehle ändern die laufende Anzeige nicht. Der Webdienst bleibt
-erreichbar. Beim Stoppen wird auch eine bereits angemeldete Sitzung auf tty1
-sichtbar. Daher vor dem Einsatz vor Publikum dort abmelden. Für eine dunkle
-Anzeige die Funktion „Schwarzbild“ verwenden.
+**Nur bis zum Neustart deaktivieren** · Bei aktivem Autostart genügt
+`apodisplay stop`. Die Webverwaltung bleibt erreichbar. Auf tty1 wird
+auch eine offene Terminalsitzung sichtbar. Für eine dunkle Anzeige im
+öffentlichen Bereich stattdessen **Bildschirm → Schwarzbild** wählen.
 
-Die Websteuerung sendet ausschließlich die festgelegten Aktionen über
-/run/apodisplay-control.sock an den lokal aktivierten systemd-Dienst.
-Das Webkonto erhält keine sudo-Rechte. Ohne Kioskinstallation entfällt
-dieser Bereich. Beim ersten Installieren mit --kiosk wird der automatische
-Start aktiviert. Updates erhalten den Autostart und eine gestoppte Anzeige.
-
-Weitere Diagnose per SSH:
+**Anzeige sofort und dauerhaft deaktivieren**
 
 ```sh
-systemctl status apodisplay apodisplay-kiosk --no-pager
-sudo systemctl restart apodisplay-kiosk
-journalctl -b -u apodisplay-kiosk
-journalctl -b _UID="$(id -u apodisplay-kiosk)"
+apodisplay autostart off
+apodisplay stop
 ```
 
-Zum Abschalten des automatischen Starts und Anhalten beider Dienste:
+**Anzeige und Autostart wieder einschalten**
 
 ```sh
-sudo systemctl disable --now apodisplay-kiosk apodisplay
+apodisplay autostart on
+apodisplay start
+```
+
+Die Autostart-Einstellung allein ändert die laufende Wiedergabe nicht.
+[Auch den Webdienst abschalten, Dienste prüfen und Protokolle lesen](#dienste-und-diagnose).
+
+### Dienste und Diagnose
+
+**Nur die Webverwaltung neu starten**
+
+```sh
+sudo systemctl restart apodisplay
+```
+
+**Anzeige und Webverwaltung bis zum Neustart anhalten**
+
+```sh
+apodisplay stop
+sudo systemctl stop apodisplay
+```
+
+**ApoDisplay vollständig abschalten und den Autostart deaktivieren**
+
+Vorher eine laufende Aktualisierung abschließen lassen. Danach ist die
+Webverwaltung nicht erreichbar. Zum Wiedereinschalten die lokale Konsole
+oder SSH verwenden.
+
+```sh
+sudo systemctl disable --now apodisplay-update.socket apodisplay-control.socket apodisplay-kiosk apodisplay
 sudo chvt 1
 ```
 
-Zum erneuten Einschalten:
+**Alle Dienste einschließlich Autostart wieder einschalten**
 
 ```sh
-sudo systemctl enable --now apodisplay apodisplay-kiosk
+sudo systemctl enable --now apodisplay-update.socket apodisplay-control.socket apodisplay apodisplay-kiosk
 ```
+
+**Installation ohne Kiosk** · Beim vollständigen Abschalten und Einschalten
+nur die beiden folgenden Befehle verwenden. Der erste schaltet aus, der
+zweite wieder ein.
+
+```sh
+sudo systemctl disable --now apodisplay-update.socket apodisplay
+sudo systemctl enable --now apodisplay-update.socket apodisplay
+```
+
+**Konsole wechseln, ohne den Kiosk zu beenden** · Mit Strg+Alt+F1 zum
+Terminal und mit Strg+Alt+F7 zurück. Per SSH sind `sudo chvt 1` und
+`sudo chvt 7` die entsprechenden Befehle.
+
+| Diagnose | Befehl |
+| --- | --- |
+| IP-Adressen des Mini-PCs | `hostname -I` |
+| Freier Platz für Daten und Updatesicherungen | `df -h /var/lib/apodisplay /var/backups` |
+| Status der Dienste | `systemctl status apodisplay apodisplay-kiosk apodisplay-control.socket apodisplay-update.socket --no-pager` |
+| Webdienst seit dem letzten Start | `sudo journalctl -b -u apodisplay` |
+| Kiosk seit dem letzten Start | `sudo journalctl -b -u apodisplay-kiosk` |
+| Grafikausgabe und Browser | `sudo journalctl -b _UID="$(id -u apodisplay-kiosk)"` |
+| Befehle der Kiosksteuerung | `sudo journalctl -b -u 'apodisplay-control@*.service'` |
+| Updateaufträge der Webverwaltung | `sudo journalctl -b -u 'apodisplay-update@*.service'` |
+
 
 ### Neuinstallation und Update
 
@@ -94,7 +146,28 @@ GSK_RENDERER=cairo
 WEBKIT_DISABLE_DMABUF_RENDERER=1
 ```
 
-### Version und Aktualisierung
+### Software-Update in der Webverwaltung
+
+Unter **System → Software-Update** zeigt ApoDisplay die installierte Version,
+die zuletzt gefundene Version und den Zeitpunkt der letzten erfolgreichen
+Prüfung. **Nach Updates suchen** ruft das aktuelle stabile GitHub-Release ab.
+Der grüne Punkt neben „System“ weist auf ein verfügbares Update hin.
+Unter „Was ist neu?“ stehen die Release-Hinweise.
+
+Vor der Aktualisierung eine Sicherung herunterladen. Mit **Update installieren**
+und einer Bestätigung wird die angezeigte Version angefordert. Ändert sich
+das angebotene Paket, ist eine neue Bestätigung erforderlich. Der Auftrag
+läuft unabhängig vom Browser weiter. Während des Dienstneustarts sind
+Anzeige und Verwaltung kurz unterbrochen. Die Seite stellt die Verbindung
+selbst wieder her. Nach Ablauf der Sitzung erneut anmelden.
+
+Der Webdienst nimmt nur authentifizierte Anfragen mit Sitzungstoken an.
+Der separate systemd-Dienst akzeptiert über einen lokalen Socket nur die
+Prüfung und das bestätigte Update. Die Webverwaltung hat keine sudo-Rechte.
+Die letzte Webprüfung wird in /var/lib/apodisplay-updates/status.json gespeichert.
+Die Versionsabfrage im Terminal ist unabhängig davon.
+
+### Version und Aktualisierung im Terminal
 
 ```sh
 apodisplay version
@@ -109,8 +182,7 @@ Prüfsummen, unpassende Versionen und Vorabversionen werden abgewiesen.
 Die Prüfsumme schützt vor Übertragungsfehlern. Sie ist keine unabhängige
 Signatur des Herausgebers. Die Vertrauensbasis ist das GitHub-Repository.
 
-**Wechsel von 0.7.1** · Einmal das neue Installationspaket ausführen.
-Danach sind die drei neuen Terminalbefehle vorhanden. Während des Updates
+Fehlt der Updatebefehl, einmal das neue Installationspaket ausführen. Während des Updates
 sind Webverwaltung und Anzeige kurzzeitig unterbrochen.
 
 **USB und Offlinebetrieb** · Die erzeugte Datei `dist/install.sh` enthält
@@ -152,7 +224,7 @@ bash -n dist/install.sh
 
 Das Buildskript verpackt eine feste Liste von Programmdateien und gibt
 die SHA-256-Prüfsumme der fertigen Datei aus. Für ein stabiles Release
-müssen die Versionsnummer in config.py und der Tag (z. B. v0.8.0) übereinstimmen.
+müssen die Versionsnummer in config.py und der Tag (z. B. v0.8.1) übereinstimmen.
 Die erzeugte Datei dist/install.sh als Release-Datei mit dem Namen install.sh
 hochladen. Das gleichnamige Startskript im Projektstamm benötigt den ganzen
 Quellordner und eignet sich nicht als einzelne Release-Datei.
@@ -176,13 +248,9 @@ curl -fsSL https://github.com/Bigwebwasher/ApoDisplay/releases/latest/download/i
 - HTTP überträgt auch das Passwort und das Sitzungscookie unverschlüsselt.
   Die Verwaltung nur in einem vertrauenswürdigen Netz verwenden.
 
-### Netzwerk und Offlinebetrieb prüfen
-
-- Zugriff auf das Apothekennetz begrenzen und ausgehende Internetverbindungen
-  des Mini-PCs sperren. Die bestehenden Netzwerkregeln dabei prüfen.
-- Offlinebetrieb überprüfen. Bibliotheken und Schriften ausschließlich lokal
-  laden, keine Cloud-Dienste oder Telemetrie verwenden.
-- Passwort-Hashing und die Begrenzung der Anmeldeversuche beibehalten und testen.
+Die Wiedergabe und die Verwaltung funktionieren offline. Für Online-Updates
+benötigt der Updatedienst Zugang zu GitHub und bei fehlenden Paketen zu den
+Ubuntu-Paketquellen. Es gibt keine automatische Online-Prüfung.
 
 ## Bedienung
 
@@ -222,8 +290,6 @@ curl -fsSL https://github.com/Bigwebwasher/ApoDisplay/releases/latest/download/i
   Vorschaubild. Der Browser muss H.264 abspielen können. Die Konvertierung
   bricht nach zehn Minuten Rechenzeit ab.
 - Die Mediathek speichert die Wiedergabefassungen. Originale separat aufbewahren.
-  Beim ersten Start nach dem Update werden bisherige Bilder automatisch
-  übernommen. Bereits offene Anzeigefenster einmal neu laden.
 
 ## Bildschirm und System
 
@@ -283,7 +349,7 @@ curl -fsSL https://github.com/Bigwebwasher/ApoDisplay/releases/latest/download/i
 
 ## Tests
 
-`python3 -m unittest -v` führt 33 Tests mit temporären Daten aus.
+`python3 -m unittest -v` führt die Tests mit temporären Daten aus.
 test_app.py prüft die Kernfunktionen. test_release.py deckt unter anderem
 Löschfehler, Wiederherstellung mit fehlenden Dateien, gleichzeitige Bedienung
 während der Sicherung, Sitzungen, Zwischenspeicherung und Speichergrenzen ab.
@@ -292,16 +358,3 @@ Zum Prüfen der Skripte mit installiertem Node.js im Projektverzeichnis:
 ```sh
 for file in static/*.js; do node --check "$file" || exit 1; done
 ```
-
-Auf der ARM64-VM mit Ubuntu Server 26.04.1 LTS wurden alle 33 Tests und
-das Update von 0.7.1 geprüft. Die Web-Erstinstallation wurde mit separaten
-Pfaden und bereits vorhandenen Paketen getestet. Auf einem frisch installierten
-Ubuntu Server hat das Paket für 0.8.0 die Abhängigkeiten installiert und den
-Kiosk eingerichtet. Nach einem Neustart erschien das zuvor hochgeladene
-Testbild ohne Anmeldung erneut. Beide Bildschirmaufnahmen waren identisch.
-Bei 1280 × 800 wurden Bild, PDF, H.264-Video, Pause, Schwarzbild und
-Fortsetzen getestet. Die Wiedergabe kam nach Neustart des Webdienstes,
-Absturz und gezieltem Anhalten des WebKit-Prozesses selbstständig zurück.
-Für die Abnahme auf dem x86-64-Mini-PC stehen noch der Offline-Dauertest,
-die Monitorverbindung nach Aus- und Einschalten sowie der Wiederanlauf
-nach einer Stromunterbrechung aus.

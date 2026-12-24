@@ -9,6 +9,7 @@ import tarfile
 ROOT = Path(__file__).resolve().parent.parent
 FILES = """
 LICENSE install.sh app.py auth.py backup.py config.py media.py operations.py playlist.py storage.py
+deploy/apodisplay-update.socket deploy/apodisplay-update@.service
 deploy/install.sh deploy/setup.py deploy/update.py deploy/kiosk.py deploy/apodisplay
 deploy/apodisplay-control.socket deploy/apodisplay-control@.service
 deploy/apodisplay.service deploy/apodisplay-kiosk.service

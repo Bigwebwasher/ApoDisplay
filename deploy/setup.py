@@ -66,7 +66,8 @@ def packages(kiosk, offline):
 
 def paths(kiosk):
     files = [APP, DATA, APP.parent / "update.py", Path("/usr/local/bin/apodisplay"),
-             UNITS / "apodisplay.service"]
+             UNITS / "apodisplay.service", UNITS / "apodisplay-update.socket",
+             UNITS / "apodisplay-update@.service"]
     if kiosk:
         files += [APP.parent / "kiosk.py", UNITS / (KIOSK + ".service"),
                   UNITS / CONTROL, UNITS / "apodisplay-control@.service"]
@@ -128,6 +129,11 @@ def verify(display):
     raise RuntimeError("Webdienst oder lokale Anzeige antwortet nicht.")
 
 
+def progress(stage):
+    if os.getenv("APODISPLAY_WEB_PROGRESS") == "1":
+        print("APODISPLAY_STEP=" + stage, flush=True)
+
+
 def install(args):
     platform_check()
     new = local_version(SOURCE.parent / "config.py")
@@ -166,9 +172,11 @@ def install(args):
     running = existing and active(WEB)
     display = active(KIOSK) if has_kiosk else kiosk
     control = has_kiosk and active(CONTROL)
+    first_update_socket = not (UNITS / "apodisplay-update.socket").exists()
     folder = None
     try:
         if existing:
+            progress("backup")
             if control:
                 call("systemctl", "stop", CONTROL)
             if display:
@@ -176,21 +184,27 @@ def install(args):
             if running:
                 call("systemctl", "stop", WEB)
             folder = snapshot(files)
+        progress("install")
         call("bash", SOURCE / "install.sh", *(["--kiosk"] if kiosk else []),
              env=dict(os.environ, DEBIAN_FRONTEND="noninteractive"))
+        progress("restart")
         if existing and display:
             call("systemctl", "start", KIOSK)
         if not existing and not kiosk:
             call("systemctl", "enable", WEB)
+        progress("verify")
         verify(display)
         if existing and not running and not display:
             call("systemctl", "stop", WEB)
     except BaseException:
         if existing:
+            progress("rollback")
             print("Installation fehlgeschlagen. Vorherigen Zustand wiederherstellen.", flush=True)
             if folder:
                 for unit in ([CONTROL, KIOSK, WEB] if kiosk else [WEB]):
                     subprocess.run(["systemctl", "stop", unit])
+                if first_update_socket:
+                    subprocess.run(["systemctl", "disable", "--now", "apodisplay-update.socket"])
                 restore(folder, files)
                 call("systemctl", "daemon-reload")
             for unit, enabled in ((WEB, running), (CONTROL, control), (KIOSK, display)):
@@ -198,6 +212,7 @@ def install(args):
                     call("systemctl", "start", unit)
             if running:
                 verify(display)
+            progress("restored")
             print("Vorheriger Stand wiederhergestellt.", flush=True)
         raise
     print(f"ApoDisplay {new} erfolgreich installiert.")

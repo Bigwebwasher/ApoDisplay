@@ -11,7 +11,7 @@
 <script defer data-idle="{{ idle_seconds }}" src="/static/session.js"></script>
 <nav aria-label="Hauptnavigation">
 {% for path, label in [('/', 'Wiedergabeliste'),('/mediathek','Mediathek'),('/bildschirm','Bildschirm'),('/system','System')] %}
-<a href="{{ path }}" {% if request.path==path %}aria-current="page"{% endif %}>{{ label }}</a>
+<a href="{{ path }}" {% if request.path==path %}aria-current="page"{% endif %}>{{ label }}{% if path == '/system' %}<span id="update-dot" role="img" aria-label="Update verfügbar" {% if software_status().phase != 'available' %}hidden{% endif %}></span>{% endif %}</a>
 {% endfor %}
 <a href="/display" target="_blank" rel="noopener">Anzeige öffnen ↗</a>
 <form method="post" action="/logout">{{ token() }}<button>Abmelden</button></form>

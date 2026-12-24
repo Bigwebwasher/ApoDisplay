@@ -156,3 +156,12 @@ footer.signature{justify-content:center;gap:6px;padding:18px 0 6px}
 .drag-label{position:fixed;pointer-events:none;z-index:10;max-width:min(70vw,340px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--brand);color:white;padding:10px 16px;border-radius:9px;box-shadow:0 6px 20px #0002}
 @media(pointer:coarse){.grip{width:44px}}
 @media(max-width:530px){.pick{gap:6px}.pick img{min-width:40px;width:22%}}
+#update-dot{width:8px;height:8px;border-radius:50%;background:#058550;box-shadow:0 0 0 2px var(--paper);margin-left:7px}
+.release-info{display:flex;flex-wrap:wrap;gap:12px 48px;color:var(--dim)}
+.release-info b{display:block;color:var(--ink);margin-top:3px;font-variant-numeric:tabular-nums}
+#update-message{margin:16px 0;padding:12px 14px;border-radius:9px;background:var(--soft)}
+#update-message.failed{background:light-dark(#fff0eb,#402522);color:light-dark(#902610,#ffc1b5)}
+#software progress{display:block;accent-color:var(--brand);width:100%;margin-bottom:16px}
+#release-details{margin:0 0 16px}
+#release-details summary{cursor:pointer;font-weight:600}
+#release-details pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;max-height:18em;overflow:auto}

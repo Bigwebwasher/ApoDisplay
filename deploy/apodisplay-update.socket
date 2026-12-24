@@ -1,0 +1,13 @@
+[Unit]
+Description=ApoDisplay lokale Updateanforderungen
+
+[Socket]
+ListenStream=/run/apodisplay-update.sock
+SocketMode=0660
+SocketGroup=apodisplay-web
+Accept=yes
+MaxConnections=4
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target
