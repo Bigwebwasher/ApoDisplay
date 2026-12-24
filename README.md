@@ -31,7 +31,27 @@ curl -fsSL https://github.com/Bigwebwasher/ApoDisplay/releases/latest/download/i
 ```
 
 Der Installer richtet fehlende Pakete, Webverwaltung und Vollbildanzeige
-mit Autostart ein. **Das einmal angezeigte Verwaltungspasswort sicher aufbewahren.**
+mit Autostart ein.
+
+### Initialpasswort
+
+Bei der Erstinstallation erzeugt ApoDisplay ein zufälliges Passwort für die
+Webverwaltung. **Es steht im Installationsterminal direkt unter dieser Zeile**
+
+```text
+Erstes Verwaltungspasswort (bitte sicher aufbewahren)
+```
+
+Bei einer Installation per SSH findet ihr das Passwort im SSH-Fenster.
+Hat sich am Mini-PC bereits die Vollbildanzeige geöffnet, wechselt mit
+**Strg + Alt + F1** zurück zur ersten Konsole und mit **Strg + Alt + F7**
+wieder zur Anzeige.
+
+Speichert das Passwort sicher und meldet euch damit unter
+`http://SERVER-IP:8080/` an. Unter **System → Passwort ändern** könnt ihr
+ein eigenes Passwort festlegen. Es gibt kein Standardpasswort.
+
+[Initialpasswort verpasst oder vergessen?](PROJEKT.md#initialpasswort)
 
 ### Erste Schritte
 
