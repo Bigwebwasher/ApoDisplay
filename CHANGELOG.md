@@ -1,5 +1,10 @@
 # Versionshistorie
 
+## 0.8.5
+
+- GTK und WebKit greifen in der lokalen Kiosksitzung nicht mehr auf den fehlenden Barrierefreiheitsbus zu.
+- Hinweise in Mediathek, Wiedergabeliste und Datensicherung neutral formuliert.
+
 ## 0.8.4
 
 - Schlankere Kiosk-Neuinstallation ohne zusätzliches GStreamer-Paket `gstreamer1.0-plugins-bad`.

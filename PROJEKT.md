@@ -180,6 +180,10 @@ PY
 ### Kiosk auf einem dedizierten Server
 
 Cage startet auf tty7 als apodisplay-kiosk eine eigene Wayland-Sitzung.
+Der Kioskdienst deaktiviert in dieser Sitzung die Anbindung an den
+Barrierefreiheitsbus AT-SPI mit `GTK_A11Y=none` und einer leeren
+`WEBKIT_A11Y_BUS_ADDRESS`. Das betrifft nur die lokale Vollbildanzeige.
+Die Webverwaltung im Browser bleibt unverändert zugänglich.
 WebKitGTK lädt die lokale Anzeige. Für VMware mit vmwgfx richtet die
 Erstinstallation Software-Rendering in /etc/apodisplay-kiosk.conf ein.
 Eine vorhandene Konfiguration bleibt erhalten. Bei Bedarf die folgenden
