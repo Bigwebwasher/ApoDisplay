@@ -132,6 +132,50 @@ der Erstinstallation `sudo bash install.sh --web-only` verwenden. Der
 Webdienst startet in beiden Fällen beim Hochfahren. Ein Update behält die
 Installationsart bei.
 
+### Initialpasswort
+
+Das Passwort für die Webverwaltung steht bei der Erstinstallation im
+Terminal direkt unter **Erstes Verwaltungspasswort (bitte sicher aufbewahren)**.
+Bei einer SSH-Installation im selben SSH-Fenster nach oben scrollen.
+An der ersten lokalen Konsole mit Strg+Alt+F1 zur Installationsausgabe
+und mit Strg+Alt+F7 zurück zum Kiosk wechseln.
+
+**Falls die Installationsausgabe gespeichert wurde** · Der Installer legt
+selbst keine Protokolldatei mit dem Passwort an. Wurde die Ausgabe ausdrücklich
+nach `/root/apodisplay-install.log` umgeleitet, zeigt dieser Befehl die
+ursprüngliche Passwortzeile an. Nur an einem geschützten Terminal ausführen.
+
+```sh
+sudo grep -A1 '^Erstes Verwaltungspasswort' /root/apodisplay-install.log
+```
+
+Nach einer Passwortänderung gilt das ursprüngliche Passwort nicht mehr.
+Ein Update behält das aktuelle Passwort bei. ApoDisplay speichert unter
+`/var/lib/apodisplay/password` nur einen Hash. Daraus lässt sich das
+Passwort nicht auslesen.
+
+**Wenn das Passwort verloren ist** · Mit sudo-Rechten lässt sich ein
+neues zufälliges Verwaltungspasswort setzen. Der folgende Befehl ersetzt
+das bisherige Passwort, meldet alle Websitzungen ab und zeigt das neue
+Passwort einmalig an. Medien und Wiedergabeliste bleiben erhalten.
+
+```sh
+sudo -u apodisplay-web /usr/bin/python3 -I - <<'PY'
+import os
+import secrets
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from werkzeug.security import generate_password_hash
+
+target = Path("/var/lib/apodisplay/password")
+password = secrets.token_urlsafe(15)
+with NamedTemporaryFile(mode="w", dir=target.parent, delete=False) as tmp:
+    tmp.write(generate_password_hash(password, method="scrypt"))
+os.replace(tmp.name, target)
+print("Neues Verwaltungspasswort:", password)
+PY
+```
+
 ### Kiosk auf einem dedizierten Server
 
 Cage startet auf tty7 als apodisplay-kiosk eine eigene Wayland-Sitzung.
