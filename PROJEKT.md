@@ -331,8 +331,9 @@ Ubuntu-Paketquellen. Es gibt keine automatische Online-Prüfung.
 7. „Aus Liste entfernen“ behält das Medium in der Mediathek.
    „Löschen“ in der Mediathek entfernt nach Bestätigung auch aktive Einträge,
    alle PDF-Seiten, Videodateien und Vorschaubilder vom Server. Bereits
-   angelegte Sicherungen bleiben erhalten. Sie können das Medium bei einer
-   Wiederherstellung wieder hinzufügen. Auch externe Kopien bleiben unberührt.
+   angelegte Sicherungen bleiben erhalten. Bei der Wiederherstellung einer
+   Sicherung, die das Medium enthält, erscheint es erneut in der Mediathek.
+   Auch externe Kopien bleiben unberührt.
 
 ## Unterstützte Medien
 

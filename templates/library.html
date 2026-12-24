@@ -29,7 +29,7 @@
 </article>
 {% endfor %}
 </div>
-<p id="empty" {% if items %}hidden{% endif %}>{{ 'Keine passenden Medien gefunden.' if items else 'Noch keine Medien. Wähle oben eine Datei zum Hochladen.' }}</p>
+<p id="empty" {% if items %}hidden{% endif %}>{{ 'Keine passenden Medien gefunden.' if items else 'Noch keine Medien. Zum Hochladen oben eine Datei auswählen oder ablegen.' }}</p>
 <dialog aria-labelledby="title"><div class="top"><h2 id="title"></h2><button id="close">Schließen ✕</button></div>
 <img alt="Vorschau" hidden><video muted playsinline controls hidden></video>
 <div class="pages" hidden><button id="back">← Zurück</button><span></span><button id="forward">Weiter →</button></div>

@@ -64,7 +64,7 @@
 </form>
 </section>
 <section class="backup-panel"><h2>Datensicherung</h2>
-<p>Medien, Liste und Gestaltung werden auf diesem Rechner gesichert. Das Passwort bleibt unverändert. ZIP-Dateien kannst du zusätzlich extern aufbewahren.</p>
+<p>Medien, Wiedergabeliste und Gestaltung werden auf diesem Rechner gesichert. Das Passwort bleibt unverändert. Die ZIP-Dateien lassen sich zusätzlich extern speichern.</p>
 <form method="post">{{ token() }}<button class="add" name="action" value="backup">Jetzt sichern</button></form>
 {% for name in archives %}
 <form method="post" class="actions backup">{{ token() }}<input type="hidden" name="name" value="{{ name }}">

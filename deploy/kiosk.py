@@ -21,7 +21,7 @@ def supervise():
         if not os.read(reader, 4096):
             break
         timeout = 20
-    print("Kiosk beendet oder ohne Rückmeldung, starte neu", file=sys.stderr, flush=True)
+    print("Kiosk beendet oder ohne Rückmeldung. Neustart wird eingeleitet.", file=sys.stderr, flush=True)
     os.killpg(group, signal.SIGKILL)
 
 

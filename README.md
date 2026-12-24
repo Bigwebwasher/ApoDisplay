@@ -2,11 +2,11 @@
 
 **Digitale Anzeigetafel für Apotheken und kleine Betriebe** · [MIT-Lizenz](LICENSE)
 
-Mit ApoDisplay verwaltet ihr Bilder, Videos und PDFs im Browser und legt
-fest, was auf dem Bildschirm in der Apotheke läuft. Ein Mini-PC übernimmt
+Mit ApoDisplay lassen sich Bilder, Videos und PDFs im Browser verwalten
+und zu einer Wiedergabeliste zusammenstellen. Der Mini-PC übernimmt
 Änderungen automatisch und spielt die Inhalte im Vollbild in einer
 Endlosschleife ab. Verwaltung und Wiedergabe funktionieren im lokalen
-Netz auch ohne Internet.
+Netz auch ohne Internetverbindung.
 
 ## Funktionen
 
@@ -21,17 +21,18 @@ Netz auch ohne Internet.
 **Voraussetzungen** · Ubuntu Server 26.04 LTS (ARM64 oder x86-64),
 Python 3 und systemd. Für den Kiosk wird ein Grafikausgang benötigt.
 
-Für die Online-Installation braucht ihr `curl`, Internetzugang und sudo-Rechte.
+Für die Online-Installation wird `curl` benötigt. Weitere Voraussetzungen
+sind eine Internetverbindung und sudo-Rechte.
 Der Befehl lädt das [aktuelle stabile Release](https://github.com/Bigwebwasher/ApoDisplay/releases/latest)
-und führt dessen Installer mit Administratorrechten aus. Verwendet ihn nur,
-wenn ihr der Quelle vertraut.
+und führt dessen Installer mit Administratorrechten aus. Vor der Ausführung
+die Vertrauenswürdigkeit der Quelle prüfen.
 
 ```sh
 curl -fsSL https://github.com/Bigwebwasher/ApoDisplay/releases/latest/download/install.sh | bash
 ```
 
 Ab Version 0.8.3 fordert der Installer die nötigen Rechte selbst an.
-Wenn sudo nach einem Passwort fragt, gebt euer Ubuntu-Passwort ein.
+Bei einer Passwortabfrage durch sudo ist das Ubuntu-Passwort erforderlich.
 Während der Eingabe zeigt das Terminal keine Zeichen an.
 
 Der Installer richtet fehlende Pakete, Webverwaltung und Vollbildanzeige
@@ -48,16 +49,15 @@ Webverwaltung. **Es steht im Installationsterminal direkt unter dieser Zeile**
 Erstes Verwaltungspasswort (bitte sicher aufbewahren)
 ```
 
-Bei einer Installation per SSH findet ihr das Passwort im SSH-Fenster.
-Hat sich am Mini-PC bereits die Vollbildanzeige geöffnet, wechselt mit
-**Strg + Alt + F1** zurück zur ersten Konsole und mit **Strg + Alt + F7**
-wieder zur Anzeige.
+Bei einer Installation per SSH erscheint das Passwort im SSH-Fenster.
+Am Mini-PC führt **Strg + Alt + F1** von der Vollbildanzeige zurück zur
+ersten Konsole. **Strg + Alt + F7** öffnet wieder die Anzeige.
 
-Speichert das Passwort sicher und meldet euch damit unter
-`http://SERVER-IP:8080/` an. Unter **System → Passwort ändern** könnt ihr
-ein eigenes Passwort festlegen. Es gibt kein Standardpasswort.
+Das Initialpasswort sicher aufbewahren. Es dient zur ersten Anmeldung unter
+`http://SERVER-IP:8080/`. Unter **System → Passwort ändern** lässt sich
+ein neues Passwort festlegen. Es gibt kein Standardpasswort.
 
-[Initialpasswort verpasst oder vergessen?](PROJEKT.md#initialpasswort)
+[Initialpasswort nachschlagen oder zurücksetzen](PROJEKT.md#initialpasswort)
 
 ### Erste Schritte
 
