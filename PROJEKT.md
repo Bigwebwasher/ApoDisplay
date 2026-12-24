@@ -253,9 +253,13 @@ Kopie der Programmdateien, Dienstdefinitionen und Anwendungsdaten unter
 `/var/backups/apodisplay/update-…/` an. Die Verzeichnisstruktur entspricht
 den ursprünglichen Pfaden. Die Kopie enthält Passwort-Hash, Sitzungsschlüssel
 und vorhandene ZIP-Sicherungen. Nur für Administratoren zugänglich halten.
-Vorab freien Platz für eine vollständige Kopie einplanen. Sicherungen und
-ältere Programmverzeichnisse in /opt/apodisplay regelmäßig prüfen und
-bei Bedarf manuell bereinigen. Eine externe Sicherung bleibt sinnvoll.
+Vorab freien Platz für eine weitere vollständige Kopie einplanen. Erst
+nach erfolgreicher Prüfung markiert der Installer ab 0.8.4 die Sicherung
+mit `.apodisplay-success` und behält die zwei neuesten markierten Kopien.
+Unmarkierte Sicherungen, fehlgeschlagene Versuche und bereits vorhandene
+`release.*.previous`-Verzeichnisse in `/opt/apodisplay` bei Bedarf manuell
+prüfen. Die automatisierte Bereinigung lässt sie und die ZIP-Sicherungen
+in der Webverwaltung unangetastet. Eine externe Sicherung bleibt sinnvoll.
 
 Schlägt der Programmwechsel oder der anschließende Funktionstest fehl,
 stellt das Skript die vorherigen Dateien und Dienste automatisch wieder her.

@@ -35,7 +35,9 @@ Wenn sudo nach einem Passwort fragt, gebt euer Ubuntu-Passwort ein.
 Während der Eingabe zeigt das Terminal keine Zeichen an.
 
 Der Installer richtet fehlende Pakete, Webverwaltung und Vollbildanzeige
-mit Autostart ein.
+mit Autostart ein. Ab 0.8.4 benötigt eine Kiosk-Neuinstallation das
+Zusatzpaket `gstreamer1.0-plugins-bad` nicht mehr. Bei einem Update
+bleiben bereits installierte Ubuntu-Pakete erhalten.
 
 ### Initialpasswort
 
@@ -104,6 +106,10 @@ Während der Installation sind Anzeige und Verwaltung kurz unterbrochen.
 Schlägt der Programmwechsel oder der Funktionstest fehl, versucht der
 Installer, den vorherigen Stand wiederherzustellen. Vor dem Update eine
 externe Sicherung anlegen und [Speicherbedarf prüfen](PROJEKT.md#updatesicherung).
+
+Ab 0.8.4 behält ApoDisplay die zwei neuesten Sicherungen erfolgreicher
+Updates aus dieser und späteren Versionen. Ältere unmarkierte Sicherungen
+und manuell erstellte ZIP-Dateien bleiben erhalten.
 
 ### Offline installieren oder aktualisieren
 

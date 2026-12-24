@@ -32,6 +32,69 @@ class InstallerTest(unittest.TestCase):
             self.assertEqual(cli.read_text(), "command")
             self.assertFalse(added.exists())
 
+    def test_lean_dependencies(self):
+        with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 1, "")), \
+                patch.object(setup, "call") as call:
+            for kiosk in (False, True):
+                call.reset_mock()
+                setup.packages(kiosk, False)
+                args = call.call_args.args
+                self.assertEqual(call.call_count, 2)
+                self.assertEqual(args[:4], ("apt-get", "install", "-y", "--no-install-recommends"))
+                self.assertIn("ffmpeg", args)
+                self.assertNotIn("gstreamer1.0-plugins-bad", args)
+                for name in ("gstreamer1.0-libav", "gstreamer1.0-plugins-good",
+                             "gstreamer1.0-plugins-base", "gir1.2-webkit-6.0"):
+                    self.assertEqual(name in args, kiosk)
+
+    def test_retention_only_completed_updates(self):
+        with TemporaryDirectory() as tmp, patch.object(setup, "BACKUPS", Path(tmp)):
+            root = Path(tmp)
+            legacy = root / "update-00000000"
+            legacy.mkdir()
+            failed = root / "update-00000001"
+            (failed / "failed").mkdir(parents=True)
+            (failed / ".apodisplay-success").write_text("1")
+            manual = root / "manual.zip"
+            manual.write_bytes(b"keep")
+            link = root / "update-00000002"
+            link.symlink_to(legacy)
+            invalid = root / "update-00000003"
+            invalid.mkdir()
+            (invalid / ".apodisplay-success").write_bytes(b"\xff")
+            folders = []
+            for _ in range(4):
+                folders.append(setup.snapshot([manual]))
+                setup.retain_backups(folders[-1])
+            self.assertEqual([x.exists() for x in folders], [False, False, True, True])
+            self.assertTrue(all(x.exists() for x in (legacy, failed, link, invalid)))
+            self.assertEqual(manual.read_bytes(), b"keep")
+            with patch("shutil.rmtree", side_effect=OSError("test")), patch("sys.stderr"):
+                latest = setup.snapshot([manual])
+                setup.retain_backups(latest)
+            self.assertTrue(latest.exists())
+            self.assertTrue(folders[-1].exists())
+
+    def test_failed_verification_preserves_previous_backups(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            app, data = root / "app", root / "data"
+            app.mkdir()
+            data.mkdir()
+            (app / "config.py").write_text('VERSION = "0.8.3"')
+            (data / "password").write_text("unchanged")
+            (data / "display.db").touch()
+            with patch.multiple(setup, APP=app, DATA=data, UNITS=root, BACKUPS=root / "copies"), \
+                    patch.object(setup, "paths", return_value=[app, data]), \
+                    patch.object(setup, "platform_check"), patch.object(setup, "packages"), \
+                    patch.object(setup, "active", return_value=False), patch.object(setup, "call"), \
+                    patch.object(setup, "verify", side_effect=RuntimeError("test")), \
+                    patch.object(setup, "retain_backups") as prune, patch("subprocess.run"), \
+                    patch("subprocess.check_output", return_value=b"1 test"):
+                with self.assertRaisesRegex(RuntimeError, "test"):
+                    setup.install(setup.argparse.Namespace(expected=None, web_only=True, offline=True))
+                prune.assert_not_called()
+
     def test_web_retry(self):
         for recovery in (True, False):
             with self.subTest(recovery=recovery), patch.object(setup, "build_opener") as opener, \

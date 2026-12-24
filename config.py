@@ -1,6 +1,6 @@
 """Shared limits and defaults for the native installation."""
 
-VERSION = "0.8.3"
+VERSION = "0.8.4"
 DEFAULTS = dict(
     effect="fade",
     corner="tr",

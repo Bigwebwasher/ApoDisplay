@@ -24,7 +24,7 @@ WEB = "apodisplay"
 CONTROL = "apodisplay-control.socket"
 PACKAGES = "python3-flask python3-pil gunicorn poppler-utils ffmpeg python3-psutil".split()
 GRAPHICS = """procps cage python3-gi gir1.2-webkit-6.0 gstreamer1.0-libav
-gstreamer1.0-plugins-good gstreamer1.0-plugins-base gstreamer1.0-plugins-bad
+gstreamer1.0-plugins-good gstreamer1.0-plugins-base
 fonts-dejavu-core libgl1-mesa-dri kbd dbus-user-session""".split()
 
 
@@ -88,6 +88,30 @@ def snapshot(files):
             call("cp", "-a", path, saved)
     print("Updatesicherung:", folder, flush=True)
     return folder
+
+
+def retain_backups(current):
+    # Only successful updates from this installer carry a marker. Keep the
+    # current backup and its predecessor even if the system clock changed.
+    try:
+        previous = []
+        for folder in BACKUPS.glob("update-????????"):
+            marker = folder / ".apodisplay-success"
+            if folder == current or folder.is_symlink() or not folder.is_dir():
+                continue
+            if marker.is_symlink() or not marker.is_file() or (folder / "failed").exists():
+                continue
+            number = marker.read_bytes().strip()
+            if number.isdigit() and len(number) <= 20:
+                previous.append((int(number), folder))
+        previous.sort(reverse=True)
+        sequence = previous[0][0] + 1 if previous else 1
+        with (current / ".apodisplay-success").open("x") as marker:
+            marker.write(str(sequence))
+        for _, folder in previous[1:]:
+            shutil.rmtree(folder)
+    except OSError as exc:
+        print(f"Updatesicherungen bitte manuell prüfen. {exc}", file=sys.stderr)
 
 
 def restore(folder, files):
@@ -227,6 +251,8 @@ def install(args):
             progress("restored")
             print("Vorheriger Stand wiederhergestellt.", flush=True)
         raise
+    if folder:
+        retain_backups(folder)
     print(f"ApoDisplay {new} erfolgreich installiert.")
     addresses = subprocess.check_output(["hostname", "-I"], text=True).split()
     for addr in addresses:

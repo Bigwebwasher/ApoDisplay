@@ -7,13 +7,7 @@ target=/opt/apodisplay/app
 data=/var/lib/apodisplay
 kiosk=false
 if [[ ${1:-} == --kiosk ]]; then kiosk=true; shift; fi
-legacy=${1:-}
-if [[ -n "$legacy" ]]; then
-    [[ -d "$legacy" && -f "$legacy/password" && -f "$legacy/display.db" && ! -e "$data" ]] ||
-        { echo 'Migration erfordert ein vorhandenes Datenverzeichnis und ein freies Ziel.' >&2; exit 1; }
-    [[ "$(stat -c %d "$legacy")" == "$(stat -c %d /var/lib)" ]] ||
-        { echo 'Bitte zuvor einen Umzug über Dateisystemgrenzen vorbereiten.' >&2; exit 1; }
-fi
+(( $# == 0 )) || { echo 'Unbekanntes Installationsargument.' >&2; exit 2; }
 service_user() {
     if ! id "$1" >/dev/null 2>&1; then
         useradd --system --user-group --home-dir "$2" --shell /usr/sbin/nologin "$1"
@@ -40,23 +34,20 @@ LC_ALL=C systemd-analyze --no-pager verify "${units[@]}" 2>&1 |
 # Copy code before stopping the previous service.
 install -d -o root -g root -m 0755 /opt/apodisplay
 staging=$(mktemp -d /opt/apodisplay/release.XXXXXXXX)
+trap 'rm -rf -- "$staging"' EXIT
 chmod 755 "$staging"
 install -d -m 0755 "$staging"/{static,templates}
 install -m 0644 app.py auth.py backup.py config.py media.py operations.py playlist.py storage.py "$staging/"
 install -m 0644 static/*.js static/*.css "$staging/static/"
 install -m 0644 templates/*.html "$staging/templates/"
 if systemctl is-active --quiet apodisplay; then systemctl stop apodisplay; fi
-if [[ -n "$legacy" ]]; then
-    mv -T "$legacy" "$data"
-fi
-if [[ -d "$data" && ! -L "$data" && $(stat -c %U "$data") != apodisplay-web ]]; then
-    chown -Rh apodisplay-web:apodisplay-web "$data"
-fi
 install -d -m 0700 -o apodisplay-web -g apodisplay-web "$data"
 if [[ -d "$target" ]]; then
-    mv "$target" "$staging.previous"
+    # setup.py has already saved the rollback copy.
+    mv -T --exchange "$staging" "$target"
+else
+    mv -T "$staging" "$target"
 fi
-mv "$staging" "$target"
 if [[ ! -e "$data/password" ]]; then
     echo 'Erstes Verwaltungspasswort (bitte sicher aufbewahren)'
     (cd "$target" && runuser -u apodisplay-web -- env APO_DATA="$data" python3 -m flask --app app init)

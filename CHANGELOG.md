@@ -1,5 +1,12 @@
 # Versionshistorie
 
+## 0.8.4
+
+- Schlankere Kiosk-Neuinstallation ohne zusätzliches GStreamer-Paket `gstreamer1.0-plugins-bad`.
+- Bestehende Ubuntu-Pakete bleiben installiert.
+- Nach erfolgreichen Updates die zwei neuesten ab 0.8.4 markierten Updatesicherungen aufbewahren. Manuelle ZIPs und ältere unmarkierte Sicherungen bleiben erhalten.
+- Keine zusätzlichen `.previous`-Programmordner mehr anlegen. Den alten Migrationsweg aus dem internen Installer entfernen.
+
 ## 0.8.3
 
 - Der Installer fordert Administratorrechte bei Bedarf selbst an.
