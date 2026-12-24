@@ -1,6 +1,6 @@
 """Installer checks using disposable paths and simulated GitHub responses."""
 from hashlib import sha256
-from io import BytesIO
+from io import BytesIO, StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
@@ -12,6 +12,23 @@ from deploy import build, kiosk, setup, update
 
 
 class InstallerTest(unittest.TestCase):
+    def test_pointer_once(self):
+        with patch.object(kiosk, "Thread") as thread:
+            self.assertIs(kiosk.park_once(), False)
+            thread.assert_called_once_with(target=kiosk.park_pointer, daemon=True)
+            thread.return_value.start.assert_called_once_with()
+        with patch("subprocess.run") as run:
+            kiosk.park_pointer()
+            run.assert_called_once_with(["/usr/bin/wlrctl", "pointer", "move", "10000", "10000"],
+                                        check=True, timeout=3, stdin=subprocess.DEVNULL)
+
+    def test_pointer_failure_is_nonfatal(self):
+        for error in (FileNotFoundError(), subprocess.TimeoutExpired("wlrctl", 3),
+                      subprocess.CalledProcessError(1, "wlrctl")):
+            with patch("subprocess.run", side_effect=error), patch("sys.stderr", new_callable=StringIO) as log:
+                kiosk.park_pointer()
+                self.assertIn("Mauszeiger", log.getvalue())
+
     def test_kiosk_cursor(self):
         import struct
         with TemporaryDirectory() as tmp:
@@ -57,7 +74,7 @@ class InstallerTest(unittest.TestCase):
                 self.assertEqual(args[:4], ("apt-get", "install", "-y", "--no-install-recommends"))
                 self.assertIn("ffmpeg", args)
                 self.assertNotIn("gstreamer1.0-plugins-bad", args)
-                for name in ("gstreamer1.0-libav", "gstreamer1.0-plugins-good",
+                for name in ("wlrctl", "gstreamer1.0-libav", "gstreamer1.0-plugins-good",
                              "gstreamer1.0-plugins-base", "gir1.2-webkit-6.0"):
                     self.assertEqual(name in args, kiosk)
 

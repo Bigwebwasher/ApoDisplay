@@ -182,7 +182,11 @@ PY
 Cage startet auf tty7 als apodisplay-kiosk eine eigene Wayland-Sitzung.
 Vor dem Start erzeugt der Dienst unter `/run/apodisplay-kiosk/icons`
 einen transparenten Mauszeiger für Cage. GTK und die Anzeigeseite
-blenden den Zeiger ebenfalls aus. Die Einstellung gilt nur im Kiosk.
+blenden den Zeiger ebenfalls aus. Zwei Sekunden nach dem Öffnen des
+Fensters bewegt `wlrctl pointer move 10000 10000` den Zeiger zusätzlich
+einmalig nach rechts unten. Bei einem Fehler läuft die Anzeige weiter.
+Die Einstellung gilt nur im Kiosk. Für ein Offline-Update mit lokaler
+Anzeige muss das Ubuntu-Paket `wlrctl` vorab installiert sein.
 Der Kioskdienst deaktiviert in dieser Sitzung die Anbindung an den
 Barrierefreiheitsbus AT-SPI mit `GTK_A11Y=none` und einer leeren
 `WEBKIT_A11Y_BUS_ADDRESS`. Das betrifft nur die lokale Vollbildanzeige.

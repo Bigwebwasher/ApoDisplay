@@ -3,8 +3,10 @@ import os
 import select
 import signal
 import struct
+import subprocess
 import sys
 from pathlib import Path
+from threading import Thread
 
 
 def prepare_cursor(root):
@@ -19,6 +21,20 @@ def prepare_cursor(root):
         folder.mkdir(parents=True, exist_ok=True)
         for name in ("left_ptr", "default", "arrow"):
             (folder / name).write_bytes(data)
+
+
+def park_pointer():
+    try:
+        subprocess.run(["/usr/bin/wlrctl", "pointer", "move", "10000", "10000"],
+                       check=True, timeout=3, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"Mauszeiger konnte nicht verschoben werden. {exc}", file=sys.stderr, flush=True)
+
+
+def park_once():
+    # Keep GTK responsive even if the compositor does not answer.
+    Thread(target=park_pointer, daemon=True).start()
+    return False
 
 
 def supervise():
@@ -46,7 +62,7 @@ def run(heartbeat):
 
     gi.require_version("Gtk", "4.0")
     gi.require_version("WebKit", "6.0")
-    from gi.repository import Gtk, WebKit
+    from gi.repository import GLib, Gtk, WebKit
 
     def start(app):
         window = Gtk.ApplicationWindow(application=app)
@@ -63,6 +79,7 @@ def run(heartbeat):
         manager.register_script_message_handler("heartbeat", None)
         window.set_child(view)
         window.present()
+        GLib.timeout_add(2000, park_once)
         view.load_uri("http://127.0.0.1:8080/display")
 
     application = Gtk.Application()

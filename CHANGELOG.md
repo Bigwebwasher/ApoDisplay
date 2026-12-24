@@ -1,5 +1,10 @@
 # Versionshistorie
 
+## 0.8.7
+
+- Zwei Sekunden nach dem Öffnen des Kioskfensters bewegt `wlrctl` den Mauszeiger einmalig nach rechts unten. Der transparente Zeiger bleibt aktiv.
+- Der Installer ergänzt `wlrctl` nur bei Installationen mit lokaler Anzeige.
+
 ## 0.8.6
 
 - Mauszeiger auch beim Start der lokalen Vollbildanzeige ausblenden. Die Mausbedienung der Webverwaltung bleibt unverändert.

@@ -22,6 +22,7 @@ if $kiosk; then
     if [[ -f /etc/systemd/system/apodisplay-kiosk.service ]]; then first_kiosk=false; fi
     service_user apodisplay-kiosk /run/apodisplay-kiosk
     command -v cage >/dev/null
+    test -x /usr/bin/wlrctl || { echo 'wlrctl fehlt.' >&2; exit 1; }
     python3 -c 'import gi; gi.require_version("WebKit", "6.0"); from gi.repository import WebKit'
     units+=(deploy/apodisplay-kiosk.service)
 fi

@@ -23,7 +23,7 @@ KIOSK = "apodisplay-kiosk"
 WEB = "apodisplay"
 CONTROL = "apodisplay-control.socket"
 PACKAGES = "python3-flask python3-pil gunicorn poppler-utils ffmpeg python3-psutil".split()
-GRAPHICS = """procps cage python3-gi gir1.2-webkit-6.0 gstreamer1.0-libav
+GRAPHICS = """procps cage wlrctl python3-gi gir1.2-webkit-6.0 gstreamer1.0-libav
 gstreamer1.0-plugins-good gstreamer1.0-plugins-base
 fonts-dejavu-core libgl1-mesa-dri kbd dbus-user-session""".split()
 

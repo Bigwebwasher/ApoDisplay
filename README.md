@@ -121,7 +121,8 @@ folgenden Befehl ausführen:
 bash install.sh --offline
 ```
 
-Die Ubuntu-Pakete müssen bereits installiert sein. Der Installer listet
+Die Ubuntu-Pakete müssen bereits installiert sein. Für den lokalen Kiosk
+wird ab 0.8.7 zusätzlich `wlrctl` benötigt. Der Installer listet
 fehlende Pakete auf. Für eine Erstinstallation ohne angeschlossenen
 Bildschirm zusätzlich `--web-only` angeben.
 
