@@ -12,7 +12,7 @@ StateDirectoryMode=0700
 RuntimeDirectory=apodisplay
 Environment=APO_DATA=/var/lib/apodisplay HOME=/run/apodisplay PYTHONDONTWRITEBYTECODE=1
 EnvironmentFile=-/etc/apodisplay.conf
-ExecStart=/usr/bin/gunicorn --bind 0.0.0.0:8080 --threads 4 --workers 1 "app:create_app()"
+ExecStart=/usr/bin/gunicorn --no-control-socket --bind 0.0.0.0:8080 --threads 4 --workers 1 "app:create_app()"
 Restart=always
 RestartSec=3
 TimeoutStopSec=45

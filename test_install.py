@@ -1,5 +1,6 @@
 """Installer checks using disposable paths and simulated GitHub responses."""
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
@@ -30,6 +31,34 @@ class InstallerTest(unittest.TestCase):
             self.assertEqual((data / "password").read_text(), "before")
             self.assertEqual(cli.read_text(), "command")
             self.assertFalse(added.exists())
+
+    def test_web_retry(self):
+        for recovery in (True, False):
+            with self.subTest(recovery=recovery), patch.object(setup, "build_opener") as opener, \
+                    patch.object(setup, "call") as call, patch.object(setup, "active", return_value=True) as active, \
+                    patch("time.sleep"):
+                http = opener.return_value
+                def respond(*args, **kwargs):
+                    if not call.called or not recovery:
+                        raise TimeoutError
+                    return BytesIO(b'{"items": []}')
+
+                http.open.side_effect = respond
+                if recovery:
+                    setup.verify(False)
+                    active.assert_called_once_with(setup.WEB)
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "Webdienst"):
+                        setup.verify(False)
+                call.assert_called_once_with("systemctl", "restart", setup.WEB)
+
+    def test_kiosk_failure_does_not_restart_web(self):
+        with patch.object(setup, "build_opener"), patch.object(setup, "call") as call, \
+                patch.object(setup, "active", return_value=True), patch("time.sleep"), \
+                patch("json.load", return_value={"items": []}), patch("subprocess.check_output", return_value="0"):
+            with self.assertRaisesRegex(RuntimeError, "Lokale Anzeige"):
+                setup.verify(True)
+            call.assert_not_called()
 
     def test_platform(self):
         with patch("platform.freedesktop_os_release", return_value={"ID":"ubuntu", "VERSION_ID":"26.04"}), \

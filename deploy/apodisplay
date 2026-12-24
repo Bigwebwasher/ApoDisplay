@@ -10,6 +10,9 @@ else
     case "${1:-}" in
         version|check-update|update)
             [[ $# == 1 ]] || exit 2
+            if [[ $1 == update && $EUID != 0 ]]; then
+                exec sudo -- /usr/local/bin/apodisplay update
+            fi
             exec /usr/bin/python3 -I /opt/apodisplay/update.py "$1" ;;
         status)
             [[ $# == 1 ]] || exit 2

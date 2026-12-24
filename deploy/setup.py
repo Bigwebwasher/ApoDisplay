@@ -104,29 +104,41 @@ def restore(folder, files):
 
 def verify(display):
     http = build_opener(ProxyHandler({}))
+    for attempt in range(2):
+        if attempt:
+            print("Webdienst antwortet nicht. Einmaliger Neustart …", flush=True)
+            call("systemctl", "restart", WEB)
+        for _ in range(12):
+            time.sleep(1)
+            try:
+                with http.open("http://127.0.0.1:8080/state", timeout=2) as res:
+                    if not isinstance(json.load(res)["items"], list):
+                        raise ValueError("Ungültige Wiedergabeliste")
+                if active(WEB):
+                    break
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+        else:
+            continue
+        break
+    else:
+        raise RuntimeError("Webdienst antwortet auch nach Neustart nicht auf Port 8080.")
+
+    if not display:
+        return
     stable = None
     for _ in range(25):
         time.sleep(1)
-        try:
-            with http.open("http://127.0.0.1:8080/state", timeout=2) as res:
-                if not isinstance(json.load(res)["items"], list):
-                    raise ValueError("Ungültige Wiedergabeliste")
-            if not active(WEB):
-                continue
-            if display:
-                pid = subprocess.check_output(
-                    ["systemctl", "show", KIOSK, "-p", "MainPID", "--value"], text=True
-                ).strip()
-                if not active(KIOSK) or pid == "0" or pid != stable:
-                    stable = pid
-                    continue
-                if subprocess.run(["pgrep", "-g", pid, "-f", "WebKitWebProcess"],
-                                  stdout=subprocess.DEVNULL).returncode:
-                    continue
-            return
-        except (OSError, ValueError, KeyError):
+        pid = subprocess.check_output(
+            ["systemctl", "show", KIOSK, "-p", "MainPID", "--value"], text=True
+        ).strip()
+        if not active(KIOSK) or pid == "0" or pid != stable:
+            stable = pid
             continue
-    raise RuntimeError("Webdienst oder lokale Anzeige antwortet nicht.")
+        if not subprocess.run(["pgrep", "-g", pid, "-f", "WebKitWebProcess"],
+                              stdout=subprocess.DEVNULL).returncode:
+            return
+    raise RuntimeError("Lokale Anzeige startet nicht.")
 
 
 def progress(stage):

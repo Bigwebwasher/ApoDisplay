@@ -83,11 +83,17 @@ apodisplay version
 apodisplay check-update
 ```
 
-Update installieren:
+Update installieren
 
 ```sh
-sudo apodisplay update
+apodisplay update
 ```
+
+**Bei installierter Version 0.8.0 oder 0.8.1** noch einmal
+`sudo apodisplay update` verwenden. Ab 0.8.2 fordert ApoDisplay die
+Administratorrechte für die Installation selbst an. Bei Bedarf fragt
+sudo nach dem Ubuntu-Passwort. Versionsabfrage und Updateprüfung
+benötigen keine Administratorrechte.
 
 Der Updater prüft die SHA-256-Prüfsumme und sichert Programm und Daten.
 Während der Installation sind Anzeige und Verwaltung kurz unterbrochen.
@@ -125,7 +131,7 @@ Die Kioskbefehle setzen eine Installation mit Bildschirmausgabe voraus.
 | `apodisplay autostart on` | Automatischen Start der Anzeige beim Hochfahren einschalten |
 | `apodisplay version` | Installierte Version anzeigen |
 | `apodisplay check-update` | Auf GitHub nach einer neueren stabilen Version suchen |
-| `sudo apodisplay update` | Verfügbares Update herunterladen, prüfen und installieren |
+| `apodisplay update` | Verfügbares Update herunterladen, prüfen und installieren |
 
 **Nur bis zum Neustart deaktivieren** · Bei aktivem Autostart genügt
 `apodisplay stop`. Die Webverwaltung bleibt erreichbar. Auf tty1 wird

@@ -1,5 +1,12 @@
 # Versionshistorie
 
+## 0.8.2
+
+- Den Webdienst ohne ungenutzten Gunicorn-Steuersocket starten.
+- Bei fehlender Webantwort den Dienst einmal neu starten und erneut prüfen.
+- Fehler beim Start von Webdienst und Anzeige getrennt melden.
+- Mit `apodisplay update` bei Bedarf automatisch Administratorrechte anfordern.
+
 ## 0.8.1
 
 - Unter „System“ nach stabilen Releases suchen, Änderungen lesen und Updates bestätigen.
