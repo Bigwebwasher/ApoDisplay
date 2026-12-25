@@ -1,5 +1,7 @@
 # Monatsangebote · Alpha
 
+> **Nur für mea-Shops auf [meineapotheke.de](https://www.meineapotheke.de/).** Der Import wurde ausschließlich auf dieser Plattform getestet. Andere Shopsysteme werden nicht unterstützt.
+
 **Stand 0.9.0.** Die Integration ist experimentell und benötigt weitere Praxistests. Sie liest öffentlich zugängliche Shopseiten aus. Änderungen am Seitenaufbau können den Import unterbrechen. Der Shop liefert kein verbindliches Enddatum. **„Angebote aktuell“ bestätigt einen erfolgreichen Abruf, keine Prüfung der Preise oder der Aktion durch die Apotheke.**
 
 ## Einrichtung und Kontrolle
@@ -9,6 +11,8 @@
 3. In der **Wiedergabeliste** den Eintrag **Monatsangebote** einschalten, positionieren und die Dauer festlegen. Jeder Durchlauf zeigt ein zufälliges Angebot. Bei mehreren Produkten vermeidet die Anzeige eine direkte Wiederholung. Auch ohne weitere Medien wechselt das Motiv. Ein einzelnes Angebot bleibt dann stehen.
 
 Neue Daten werden automatisch übernommen. Es gibt keine manuelle Freigabe vor jeder Aktualisierung. Für eine Prüfung vor der Anzeige den Eintrag vorab ausschalten und erst nach der Kontrolle wieder aktivieren. Der Abruf läuft dabei weiter.
+
+In der Angebotsvorschau blättern **←** und **→** zwischen den Folien. **Esc** schließt die Vorschau. [Alle Tastenkürzel](PROJEKT.md#tastenkürzel)
 
 ## Wann wird aktualisiert?
 

@@ -1,6 +1,6 @@
 # ApoDisplay – Handbuch
 
-[Kurzanleitung](../README.md) · [Terminalbefehle](#terminalbefehle) · [Diagnose](#dienste-und-diagnose) · [Installation](#neuinstallation-und-update) · [Bedienung](#bedienung) · [Monatsangebote (Alpha)](MONATSANGEBOTE.md) · [Wartung](#betrieb-und-wartung)
+[Kurzanleitung](../README.md) · [Tastenkürzel](#tastenkürzel) · [Terminalbefehle](#terminalbefehle) · [Diagnose](#dienste-und-diagnose) · [Installation](#neuinstallation-und-update) · [Bedienung](#bedienung) · [Monatsangebote (Alpha)](MONATSANGEBOTE.md) · [Wartung](#betrieb-und-wartung)
 
 ## Start und Installation
 
@@ -17,6 +17,19 @@ Unter **Bildschirm → Lokale Anzeige** lässt sich der Kiosk am angeschlossenen
 Bildschirm starten, stoppen und neu starten. Die Seite zeigt den Zustand und
 die Autostart-Einstellung an. Die gleichen Aktionen stehen per SSH oder an
 der Konsole zur Verfügung. Änderungen benötigen sudo, der Status ist frei lesbar.
+
+### Tastenkürzel
+
+Die ersten beiden Kombinationen gelten an der Tastatur des Mini-PCs. Sie wechseln die Konsole, während der Kiosk weiterläuft. Die übrigen Tasten gelten in der Webverwaltung.
+
+| Bereich | Taste | Funktion |
+| --- | --- | --- |
+| Mini-PC | **Strg + Alt + F1** | Zum Terminal auf tty1 wechseln |
+| Mini-PC | **Strg + Alt + F7** | Zur laufenden Anzeige auf tty7 zurückkehren |
+| Angebotsvorschau | **←** / **→** | Vorheriges oder nächstes Angebot anzeigen |
+| Angebotsvorschau oder Mediathek | **Esc** | Vorschaufenster schließen |
+| Wiedergabeliste | **Esc** | Ziehen eines Eintrags abbrechen |
+| Wiedergabeliste | **Enter** | Eine gültige Eingabe im Sekundenfeld übernehmen |
 
 ### Terminalbefehle
 

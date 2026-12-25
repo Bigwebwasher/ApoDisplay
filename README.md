@@ -2,7 +2,7 @@
 
 ApoDisplay spielt Bilder, PDFs und Videos auf einem Mini-PC im Vollbild ab. Die Wiedergabeliste lässt sich im Browser über das lokale Netzwerk verwalten. Eigene Medien laufen auch ohne Internet. Nach einem Neustart startet die Anzeige automatisch.
 
-[Handbuch](docs/PROJEKT.md) · [Terminalbefehle](docs/PROJEKT.md#terminalbefehle) · [Fehlersuche](docs/PROJEKT.md#dienste-und-diagnose) · [Versionshistorie](CHANGELOG.md) · [MIT-Lizenz](LICENSE)
+[Handbuch](docs/PROJEKT.md) · [Tastenkürzel](docs/PROJEKT.md#tastenkürzel) · [Terminalbefehle](docs/PROJEKT.md#terminalbefehle) · [Fehlersuche](docs/PROJEKT.md#dienste-und-diagnose) · [Versionshistorie](CHANGELOG.md) · [MIT-Lizenz](LICENSE)
 
 ## Installation
 
