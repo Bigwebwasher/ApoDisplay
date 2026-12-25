@@ -1,4 +1,6 @@
-# ApoDisplay
+# ApoDisplay – Handbuch
+
+[Kurzanleitung](README.md) · [Terminalbefehle](#terminalbefehle) · [Diagnose](#dienste-und-diagnose) · [Installation](#neuinstallation-und-update) · [Bedienung](#bedienung) · [Monatsangebote (Alpha)](MONATSANGEBOTE.md) · [Wartung](#betrieb-und-wartung)
 
 ## Start und Installation
 
@@ -285,6 +287,8 @@ für die interne Installation vorgesehen.
 
 ### Release vorbereiten
 
+Bei Änderungen an Import, Zeitsteuerung, Wiedergabe oder Sicherung der Monatsangebote im selben Commit [MONATSANGEBOTE.md](MONATSANGEBOTE.md) und die betroffenen Tests aktualisieren. Vor jeder Veröffentlichung die beschriebenen Fristen und Fehlerfälle mit `angebote.py`, den systemd-Diensten, `playlist.py`, `static/display.js`, `backup.py` und `test_offers.py` abgleichen. Den Alpha-Status in README, Handbuch, Änderungsprotokoll und Release-Hinweisen prüfen.
+
 ```sh
 python3 -m unittest -q
 python3 deploy/build.py
@@ -324,24 +328,7 @@ Ubuntu-Paketquellen. Die Suche nach Software-Updates erfolgt nur auf Anforderung
 
 ## Monatsangebote
 
-[Einrichtung und Anzeigefristen](README.md#monatsangebote) · Für den Abruf
-benötigt der Dienst `apodisplay-offers.service` ausgehenden HTTPS-Zugriff auf
-`www.meineapotheke.de` und `image.live.productservice.production.curacado.cloud`.
-Er liest die Shopseiten aus. Änderungen am Seitenaufbau können den Import
-unterbrechen. Eine korrekte Systemzeit ist für die Freigabe erforderlich.
-
-Der Timer prüft minütlich lokal, ob ein Abruf fällig ist. Ohne konfigurierte
-Quelle bleibt der Dienst offline. **Jetzt aktualisieren** löst über
-`apodisplay-offers.path` einen Abruf aus. Produkte, Bilder und Folien liegen
-in `/var/lib/apodisplay/angebote.sqlite`. Ein neuer Bestand ersetzt den alten
-erst nach erfolgreicher Verarbeitung. Meldet der Shop eine leere Liste,
-pausiert die Anzeige sofort. Erst eine erneute leere Antwort nach mindestens
-einer Stunde löscht den Bestand.
-
-**Löschen** entfernt ein einzelnes Produkt. Bei der nächsten Aktualisierung
-bleibt es ausgeblendet. **Gelöschte erneut laden** hebt die Sperren auf.
-Für einen Shopwechsel zuerst **Quelle und Angebote entfernen** wählen.
-Bestehende ZIP-Sicherungen bleiben dabei erhalten.
+**Alpha.** [Einrichtung, Zeitplan, Ausfälle, Löschen und Wiederherstellung](MONATSANGEBOTE.md) sind separat dokumentiert. Vor dem Einsatz die angezeigten Preise und die Verfügbarkeit mit der Apotheke abgleichen.
 
 ## Bedienung
 
