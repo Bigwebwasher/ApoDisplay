@@ -62,4 +62,4 @@ sudo journalctl -u apodisplay-offers.service -n 30 --no-pager
 
 Der Timer startet den Dienst minütlich für die lokale Prüfung. Zwischen zwei Läufen ist der Zustand `inactive` normal.
 
-[Zurück zur Übersicht](README.md) · [Betrieb und Wartung](PROJEKT.md#betrieb-und-wartung)
+[Zurück zur Übersicht](../README.md) · [Betrieb und Wartung](PROJEKT.md#betrieb-und-wartung)
