@@ -1,0 +1,27 @@
+name: Absatzformat der Releasebeschreibung 0.9.0 korrigieren
+on:
+  push:
+    branches: [codex/notes-0.9.0]
+permissions:
+  contents: write
+jobs:
+  notes:
+    if: github.repository == 'Bigwebwasher/ApoDisplay'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Nur Zeilenumbrüche innerhalb der Absätze entfernen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, subprocess
+          api = ['gh','api','repos/Bigwebwasher/ApoDisplay/releases/']
+          data = json.loads(subprocess.check_output([*api[:2], api[2]+'tags/v0.9.0']))
+          old = data['body'].replace('\r\n','\n').strip()
+          assert data['tag_name']=='v0.9.0'
+          assert hashlib.sha256(old.encode()).hexdigest()=='6c2ec4e25858434c4d81b77342746306f6a5d8775953deb04fedbed769e59945'
+          body = '\n\n'.join(' '.join(p.splitlines()) for p in old.split('\n\n'))
+          result = subprocess.check_output(['gh','api',api[2]+str(data['id']),'-X','PATCH','-f','body='+body])
+          assert json.loads(result)['body']==body
+          PY
