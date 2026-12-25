@@ -1,0 +1,25 @@
+name: ApoDisplay 0.9.1 veröffentlichen
+on:
+  push:
+    branches: [codex/release-0.9.1]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'Bigwebwasher/ApoDisplay'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Paket prüfen und Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Bigwebwasher/ApoDisplay
+        run: |
+          set -euo pipefail
+          for file in install.sh notes.md; do
+            gh api "repos/Bigwebwasher/ApoDisplay/contents/release/$file?ref=$GITHUB_SHA" --jq .content | base64 -d > "$file"
+          done
+          echo 'cc5c1ad14fa537970833bd879f75b808b734617cd0af350da88469127cd385cf  install.sh' > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          bash -n install.sh
+          gh release create v0.9.1 install.sh SHA256SUMS --target 37957a3ea984951df7e406ae7f51cafbd0959ff1 --title "ApoDisplay 0.9.1" --notes-file notes.md --latest
