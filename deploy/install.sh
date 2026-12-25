@@ -16,7 +16,7 @@ service_user() {
         { echo "Dienstkonto $1 ist bereits anderweitig belegt." >&2; exit 1; }
 }
 service_user apodisplay-web "$data"
-units=(deploy/apodisplay.service)
+units=(deploy/apodisplay.service deploy/apodisplay-offers.{service,path,timer})
 if $kiosk; then
     first_kiosk=true
     if [[ -f /etc/systemd/system/apodisplay-kiosk.service ]]; then first_kiosk=false; fi
@@ -26,7 +26,7 @@ if $kiosk; then
     python3 -c 'import gi; gi.require_version("WebKit", "6.0"); from gi.repository import WebKit'
     units+=(deploy/apodisplay-kiosk.service)
 fi
-python3 -c 'import flask, psutil, PIL, sqlite3'
+python3 -c 'import flask, psutil, PIL, sqlite3; from zoneinfo import ZoneInfo; ZoneInfo("Europe/Berlin")'
 for binary in gunicorn ffmpeg ffprobe pdftoppm pdfinfo; do command -v "$binary" >/dev/null; done
 # Keep dependency checks and the verifier's exit status (pipefail).
 # Ignore only the obsolete CPUAccounting setting shipped by xfsprogs.
@@ -38,8 +38,8 @@ staging=$(mktemp -d /opt/apodisplay/release.XXXXXXXX)
 trap 'rm -rf -- "$staging"' EXIT
 chmod 755 "$staging"
 install -d -m 0755 "$staging"/{static,templates}
-install -m 0644 app.py auth.py backup.py config.py media.py operations.py playlist.py storage.py "$staging/"
-install -m 0644 static/*.js static/*.css "$staging/static/"
+install -m 0644 angebote.py folien.py app.py auth.py backup.py config.py media.py operations.py playlist.py storage.py "$staging/"
+install -m 0644 static/*.js static/*.css static/*.svg "$staging/static/"
 install -m 0644 templates/*.html "$staging/templates/"
 if systemctl is-active --quiet apodisplay; then systemctl stop apodisplay; fi
 install -d -m 0700 -o apodisplay-web -g apodisplay-web "$data"
@@ -55,11 +55,10 @@ if [[ ! -e "$data/password" ]]; then
 fi
 install -D -m 0755 deploy/apodisplay /usr/local/bin/apodisplay
 install -m 0644 deploy/update.py /opt/apodisplay/
-install -m 0644 deploy/apodisplay.service deploy/apodisplay-update.socket deploy/apodisplay-update@.service /etc/systemd/system/
+install -m 0644 "${units[@]}" deploy/apodisplay-update.socket deploy/apodisplay-update@.service /etc/systemd/system/
 if $kiosk; then
     install -m 0644 deploy/apodisplay-control.socket deploy/apodisplay-control@.service /etc/systemd/system/
     install -m 0644 deploy/kiosk.py /opt/apodisplay/
-    install -m 0644 deploy/apodisplay-kiosk.service /etc/systemd/system/
 fi
 systemctl daemon-reload
 systemctl --quiet enable --now apodisplay-update.socket

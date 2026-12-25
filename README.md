@@ -10,6 +10,7 @@ Netz auch ohne Internetverbindung.
 
 ## Funktionen
 
+- Monatsangebote von meineapotheke.de automatisch als Folien einblenden
 - Bilder, PDFs und Videos per Drag & Drop hochladen
 - Reihenfolge, Dauer, Übergänge und Logo im Browser festlegen
 - Wiedergabe pausieren, Schwarzbild einschalten und den Kiosk steuern
@@ -31,14 +32,12 @@ die Vertrauenswürdigkeit der Quelle prüfen.
 curl -fsSL https://github.com/Bigwebwasher/ApoDisplay/releases/latest/download/install.sh | bash
 ```
 
-Ab Version 0.8.3 fordert der Installer die nötigen Rechte selbst an.
+Der Installer fordert die nötigen Rechte selbst an.
 Bei einer Passwortabfrage durch sudo ist das Ubuntu-Passwort erforderlich.
 Während der Eingabe zeigt das Terminal keine Zeichen an.
 
 Der Installer richtet fehlende Pakete, Webverwaltung und Vollbildanzeige
-mit Autostart ein. Ab 0.8.4 benötigt eine Kiosk-Neuinstallation das
-Zusatzpaket `gstreamer1.0-plugins-bad` nicht mehr. Bei einem Update
-bleiben bereits installierte Ubuntu-Pakete erhalten.
+mit Autostart ein. Bei Updates bleiben bereits installierte Ubuntu-Pakete erhalten.
 
 ### Initialpasswort
 
@@ -69,6 +68,50 @@ ein neues Passwort festlegen. Es gibt kein Standardpasswort.
 **Netzwerkhinweis** · Die Verwaltung verwendet unverschlüsseltes HTTP.
 Nur in einem vertrauenswürdigen lokalen Netz betreiben. Die Anzeige und
 aktive Wiedergabedateien sind dort ohne Anmeldung erreichbar.
+
+## Monatsangebote
+
+1. Unter **Angebote** die vollständige Adresse der Apotheke eintragen,
+   etwa im Format `https://www.meineapotheke.de/shop/<shopname>/`.
+   Die Startseite des Shops genügt. **Angebote abrufen** wählen.
+2. Unter **Vorschau** Produktbild, Preis und Darstellung prüfen.
+3. In der **Wiedergabeliste** den Eintrag **Monatsangebote** einschalten,
+   positionieren und die Anzeigedauer festlegen.
+
+Bei jedem Durchlauf erscheint ein zufälliges Angebot. Sind mehrere verfügbar,
+wechselt das Motiv auch dann, wenn nur die Monatsangebote aktiv sind.
+Das Ausschalten in der Wiedergabeliste stoppt die Anzeige. **Quelle und
+Angebote entfernen** beendet auch den Abruf und löscht den lokalen Bestand.
+
+### Aktualisierung und Internetausfall
+
+Der Mini-PC lädt Angebote und Bilder bei der Einrichtung und täglich um
+**03:00 Uhr deutscher Ortszeit**. Die Folien entstehen lokal. Bei einem
+Abruffehler ist spätestens nach einer Stunde ein neuer Versuch fällig, außer
+während der Pause zum Monatswechsel.
+
+Gespeicherte Angebote bleiben höchstens 48 Stunden seit dem letzten
+erfolgreichen Abruf sichtbar, längstens bis zum Monatsende. Am Ersten
+pausiert der Abruf von 00:00 bis 03:00 Uhr. Erst ein erfolgreicher Abruf
+ab 03:00 Uhr gibt die neuen Folien frei. Der Shop liefert kein verbindliches
+Enddatum. Bei verspäteter Umstellung kann er noch alte Preise melden.
+
+Andere Medien laufen weiter. Für eine durchgehende Anzeige empfiehlt sich
+mindestens ein zusätzliches lokales Medium. [Details zum Abruf](PROJEKT.md#monatsangebote)
+
+## Datensicherung
+
+Unter **System → Datensicherung** eine ZIP-Sicherung erstellen und extern
+speichern. Sie enthält Medien, Wiedergabeliste, Anzeigeeinstellungen,
+Shop-Adresse, Angebote, Bilder und die Liste ausgeblendeter Produkte.
+Passwort und Sitzungen sind ausgenommen.
+
+Zur Wiederherstellung eine lokale Sicherung unter **System** auswählen
+und bestätigen. ApoDisplay sichert vorher den aktuellen Stand. Die
+Wiederherstellung verlängert die Anzeigefrist der Angebote nicht.
+Bei Sicherungen aus 0.8.7 bleibt die eingerichtete Quelle erhalten.
+Die Anzeige der Monatsangebote ist danach ausgeschaltet.
+[Externe Sicherungen einspielen](PROJEKT.md#bildschirm-und-system)
 
 ## Updates
 
@@ -122,7 +165,7 @@ bash install.sh --offline
 ```
 
 Die Ubuntu-Pakete müssen bereits installiert sein. Für den lokalen Kiosk
-wird ab 0.8.7 zusätzlich `wlrctl` benötigt. Der Installer listet
+wird zusätzlich `wlrctl` benötigt. Der Installer listet
 fehlende Pakete auf. Für eine Erstinstallation ohne angeschlossenen
 Bildschirm zusätzlich `--web-only` angeben.
 

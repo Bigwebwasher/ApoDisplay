@@ -35,6 +35,18 @@ class WebUpdateTest(unittest.TestCase):
             update.serve(server)
             return client.recv(32)
 
+    def test_damaged_status(self):
+        import operations
+
+        with patch.object(operations, "UPDATE_STATE", self.state):
+            for bad in ("[", "[]", '{"phase":"available","target":"bad"}',
+                        '{"phase":"checking","worker":null}'):
+                self.state.write_text(bad)
+                self.assertNotEqual(operations.software_status().get("phase"), "available")
+                with patch.object(update, "latest", return_value=None):
+                    self.assertEqual(self.send("check"), b"OK\n")
+                self.assertEqual(json.loads(self.state.read_text())["phase"], "current")
+
     def test_pinned_release(self):
         with patch.object(update, "latest", return_value=self.offer) as fetch, \
                 patch.object(update, "apply_release") as apply:
@@ -98,7 +110,7 @@ class WebUpdateTest(unittest.TestCase):
 
         path = root / "update.sock"
         with socket.socket(socket.AF_UNIX) as sock, \
-                patch.multiple(operations, UPDATE_STATE=self.state, UPDATE_SOCKET=path), \
+                patch.multiple(operations, VERSION="0.8.1", UPDATE_STATE=self.state, UPDATE_SOCKET=path), \
                 patch.object(update, "latest", return_value=self.offer) as fetch, \
                 patch.object(update, "apply_release") as apply:
             sock.bind(str(path))

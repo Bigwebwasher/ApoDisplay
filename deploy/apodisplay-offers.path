@@ -1,0 +1,6 @@
+[Unit]
+Description=ApoDisplay – manueller Angebotsabruf
+[Path]
+PathExists=/var/lib/apodisplay/angebote.request
+[Install]
+WantedBy=multi-user.target

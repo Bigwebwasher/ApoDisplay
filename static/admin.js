@@ -4,7 +4,15 @@ const $ = selector => document.querySelector(selector);
 const rows = $('#rows');
 const entries = () => [...rows.querySelectorAll('.entry')];
 const enabled = row => row.querySelector('.toggle').ariaChecked === 'true';
-const active = () => entries().filter(enabled);
+const offers = JSON.parse($('#catalog').textContent);
+const slot = row => row?.dataset.kind === 'offers';
+const playable = row => enabled(row) && (!slot(row) || offers.length);
+const active = () => entries().filter(playable);
+let lastOffer;
+function drawOffer(){
+    const choices = offers.filter(sku => sku !== lastOffer);
+    lastOffer = choices[Math.floor(Math.random()*choices.length)] || offers[0];
+}
 const duration = row => Number(row.dataset.seconds);
 const video = $('#art video');
 const pages = row => Number(row.dataset.pages);
@@ -33,7 +41,9 @@ function render() {
         row.classList.toggle('chosen', row === selected);
         row.querySelector('.pick').ariaPressed = String(row === selected);
         const label = {image:'Bild', pdf:'PDF (' + pages(row) + ')', video:'Video'}[row.dataset.kind];
-        row.querySelector('small').textContent = label + (enabled(row) ? ' · Eingeblendet' : ' · Ausgeblendet');
+        row.querySelector('small').textContent = slot(row)
+            ? (offers.length ? 'Zufall · ' + offers.length + ' verfügbar' : 'Keine Angebote · wird übersprungen')
+            : label + (enabled(row) ? ' · Eingeblendet' : ' · Ausgeblendet');
         row.querySelector('.duration').disabled = film(row);
         row.querySelector('.toggle span').textContent = enabled(row) ? 'An' : 'Aus';
         row.querySelector('.duration').textContent = duration(row) + (pages(row) > 1 ? ' s/Seite' : ' Sek.');
@@ -54,7 +64,13 @@ function render() {
     }
     const src = '/image/' + selected.dataset.id + (page > 1 ? '-' + page : '');
     video.hidden = !film(selected);
-    $('#art img').hidden = film(selected);
+    const frame = $('#art iframe');
+    frame.hidden = !slot(selected) || !offers.length;
+    $('#delete').hidden = slot(selected);
+    $('#manageOffers').hidden = !slot(selected);
+    $('#art img').hidden = film(selected) || slot(selected);
+    $('#art span').hidden = !slot(selected) || !!offers.length;
+    $('#art span').textContent = 'Keine Angebote verfügbar';
     $('.adjust').hidden = film(selected);
     $('#durationLabel').textContent = pages(selected) > 1 ? 'Sek. pro Seite' : 'Dauer in Sek.';
     if (film(selected)) {
@@ -73,10 +89,16 @@ function render() {
         else video.pause();
     } else {
         video.pause();
-        if ($('#art img').src !== src) $('#art img').src = src;
+        if (slot(selected)) {
+            if (!lastOffer) drawOffer();
+            if (lastOffer) {
+                const url = '/angebote/folie/' + lastOffer;
+                if (frame.getAttribute('src') !== url) frame.src = url;
+            }
+        } else if ($('#art img').getAttribute('src') !== src) $('#art img').src = src;
     }
     $('#name').textContent = selected.querySelector('b').textContent;
-    $('#position').textContent = enabled(selected)
+    $('#position').textContent = slot(selected) && !offers.length ? 'Wird übersprungen' : enabled(selected)
         ? 'Position ' + (visible.indexOf(selected) + 1) + ' von ' + visible.length
         : 'Ausgeblendet · nur Vorschau';
     if (pages(selected) > 1) $('#position').textContent += ' · Seite ' + page + ' von ' + pages(selected);
@@ -88,6 +110,7 @@ function render() {
 
 function select(row, play = false, number = 1) {
     page = number;
+    if (slot(row)) drawOffer();
     if (video.readyState) video.currentTime = 0;
     selected = row;
     playing = play;
@@ -109,7 +132,7 @@ $('#prev').onclick = () => move(-1);
 $('#next').onclick = () => move(1);
 $('#play').onclick = () => {
     playing = !playing;
-    if (playing && !enabled(selected)) return move(1);
+    if (playing && !playable(selected)) return move(1);
     started = performance.now() - elapsed * 1000;
     render();
 };

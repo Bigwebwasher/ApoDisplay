@@ -64,12 +64,12 @@
 </form>
 </section>
 <section class="backup-panel"><h2>Datensicherung</h2>
-<p>Medien, Wiedergabeliste und Gestaltung werden auf diesem Rechner gesichert. Das Passwort bleibt unverändert. Die ZIP-Dateien lassen sich zusätzlich extern speichern.</p>
+<p>Gesichert werden Medien, Wiedergabeliste, Gestaltung und Monatsangebote einschließlich Shop-Adresse und ausgeblendeter Produkte. Das Passwort bleibt unverändert. Die ZIP-Dateien lassen sich zusätzlich extern speichern.</p>
 <form method="post">{{ token() }}<button class="add" name="action" value="backup">Jetzt sichern</button></form>
 {% for name in archives %}
 <form method="post" class="actions backup">{{ token() }}<input type="hidden" name="name" value="{{ name }}">
 <a href="/sicherung/{{ name }}">{{ name[:19]|replace('_',' · ') }} ↓ ZIP</a>
-<button name="action" value="restore" data-confirm="Medien und Gestaltung durch diese Sicherung ersetzen? Der bisherige Stand wird zuvor gesichert.">Wiederherstellen</button>
+<button name="action" value="restore" data-confirm="Medien, Wiedergabeliste, Gestaltung und Monatsangebote aus dieser Sicherung wiederherstellen? Der bisherige Stand wird zuvor gesichert.">Wiederherstellen</button>
 <button class="danger" name="action" value="delete" data-confirm="Sicherung endgültig löschen?">Löschen</button>
 </form>
 {% endfor %}</section>

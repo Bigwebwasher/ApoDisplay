@@ -27,6 +27,11 @@ class DisplayTest(unittest.TestCase):
             data["token"] = session["token"]
         self.assertEqual(self.client.post(url, data=data).status_code, 302)
 
+    def test_session_after_clock_reset(self):
+        with self.client.session_transaction() as session:
+            session["last"] += 86400
+        self.assertEqual(self.client.get("/system").status_code, 302)
+
     @patch("operations.kiosk_command")
     def test_kiosk_access(self, command):
         self.assertEqual(self.viewer.post("/kiosk", data={"action": "stop"}).status_code, 302)
@@ -92,7 +97,7 @@ class DisplayTest(unittest.TestCase):
         self.post("/upload", image=(data, "test.png"))
         self.post("/mediathek/" + self.ids()[0], action="add")
         page = self.client.get("/").text
-        uid = re.search('data-id="(.*?)"', page)[1]
+        uid = self.ids()[0]
         version = re.search('data-revision="(.*?)"', page)[1]
         with self.client.session_transaction() as session:
             form = dict(action="toggle", revision=version, token=session["token"])
@@ -301,11 +306,11 @@ class DisplayTest(unittest.TestCase):
             return re.findall('data-id="(.*?)"', self.client.get("/").text)
 
         version = re.search('data-revision="(.*?)"', self.client.get("/").text)[1]
-        for index in (-1, 4, "bad"):
+        for index in (-1, 5, "bad"):
             self.assertEqual(move(a, index, version).status_code, 400)
-        updated = move(a, 3, version).json["revision"]
-        self.assertEqual(order(), [b, c, d, a])
+        updated = move(a, 4, version).json["revision"]
+        self.assertEqual(order(), ["offers", b, c, d, a])
         self.assertEqual([x["id"] for x in self.viewer.get("/playlist").json], [c, d, a])
         self.assertEqual(move(a, 0, version).status_code, 409)
         self.assertEqual(move(a, 0, updated).status_code, 200)
-        self.assertEqual(order(), [a, b, c, d])
+        self.assertEqual(order(), [a, "offers", b, c, d])

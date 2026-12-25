@@ -66,9 +66,9 @@ class InstallerTest(unittest.TestCase):
     def test_lean_dependencies(self):
         with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 1, "")), \
                 patch.object(setup, "call") as call:
-            for kiosk in (False, True):
+            for with_kiosk in (False, True):
                 call.reset_mock()
-                setup.packages(kiosk, False)
+                setup.packages(with_kiosk, False)
                 args = call.call_args.args
                 self.assertEqual(call.call_count, 2)
                 self.assertEqual(args[:4], ("apt-get", "install", "-y", "--no-install-recommends"))
@@ -76,7 +76,7 @@ class InstallerTest(unittest.TestCase):
                 self.assertNotIn("gstreamer1.0-plugins-bad", args)
                 for name in ("wlrctl", "gstreamer1.0-libav", "gstreamer1.0-plugins-good",
                              "gstreamer1.0-plugins-base", "gir1.2-webkit-6.0"):
-                    self.assertEqual(name in args, kiosk)
+                    self.assertEqual(name in args, with_kiosk)
 
     def test_retention_only_completed_updates(self):
         with TemporaryDirectory() as tmp, patch.object(setup, "BACKUPS", Path(tmp)):

@@ -124,8 +124,9 @@ def serve(conn):
             conn.sendall(b"BUSY\n")
             return
         current = local_version(INSTALLED)
-        state = json.loads(STATE.read_text()) if STATE.exists() else {}
         checking = request == b"check\n"
+        # A fresh check must also recover an interrupted status write.
+        state = {} if checking or not STATE.exists() else json.loads(STATE.read_text())
         if not checking and not (
             state.get("phase") == "available" and
             request == f'install {state["target"]} {state["digest"]}\n'.encode()

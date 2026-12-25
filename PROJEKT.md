@@ -78,23 +78,24 @@ Webverwaltung nicht erreichbar. Zum Wiedereinschalten die lokale Konsole
 oder SSH verwenden.
 
 ```sh
-sudo systemctl disable --now apodisplay-update.socket apodisplay-control.socket apodisplay-kiosk apodisplay
+sudo systemctl disable --now apodisplay-offers.path apodisplay-offers.timer apodisplay-update.socket apodisplay-control.socket apodisplay-kiosk apodisplay
+sudo systemctl stop apodisplay-offers.service
 sudo chvt 1
 ```
 
 **Alle Dienste einschließlich Autostart wieder einschalten**
 
 ```sh
-sudo systemctl enable --now apodisplay-update.socket apodisplay-control.socket apodisplay apodisplay-kiosk
+sudo systemctl enable --now apodisplay-offers.path apodisplay-offers.timer apodisplay-update.socket apodisplay-control.socket apodisplay apodisplay-kiosk
 ```
 
 **Installation ohne Kiosk** · Beim vollständigen Abschalten und Einschalten
-nur die beiden folgenden Befehle verwenden. Der erste schaltet aus, der
-zweite wieder ein.
+die ersten beiden Befehle verwenden. Der dritte schaltet wieder ein.
 
 ```sh
-sudo systemctl disable --now apodisplay-update.socket apodisplay
-sudo systemctl enable --now apodisplay-update.socket apodisplay
+sudo systemctl disable --now apodisplay-offers.path apodisplay-offers.timer apodisplay-update.socket apodisplay
+sudo systemctl stop apodisplay-offers.service
+sudo systemctl enable --now apodisplay-offers.path apodisplay-offers.timer apodisplay-update.socket apodisplay
 ```
 
 **Konsole wechseln, ohne den Kiosk zu beenden** · Mit Strg+Alt+F1 zum
@@ -106,6 +107,8 @@ Terminal und mit Strg+Alt+F7 zurück. Per SSH sind `sudo chvt 1` und
 | IP-Adressen des Mini-PCs | `hostname -I` |
 | Freier Platz für Daten und Updatesicherungen | `df -h /var/lib/apodisplay /var/backups` |
 | Status der Dienste | `systemctl status apodisplay apodisplay-kiosk apodisplay-control.socket apodisplay-update.socket --no-pager` |
+| Automatischer Abruf | `systemctl status apodisplay-offers.timer apodisplay-offers.path --no-pager` |
+| Letzte Angebotsabrufe | `sudo journalctl -u apodisplay-offers.service -n 30` |
 | Webdienst seit dem letzten Start | `sudo journalctl -b -u apodisplay` |
 | Kiosk seit dem letzten Start | `sudo journalctl -b -u apodisplay-kiosk` |
 | Grafikausgabe und Browser | `sudo journalctl -b _UID="$(id -u apodisplay-kiosk)"` |
@@ -116,7 +119,7 @@ Terminal und mit Strg+Alt+F7 zurück. Per SSH sind `sudo chvt 1` und
 ### Neuinstallation und Update
 
 Auf einem dedizierten Mini-PC mit Ubuntu Server 26.04 LTS (amd64 oder
-arm64) das geprüfte Paket `install.sh` ausführen. Ab 0.8.3 fordert es bei
+arm64) das geprüfte Paket `install.sh` ausführen. Es fordert bei
 Bedarf über sudo Administratorrechte an. Dazu das Ubuntu-Passwort eingeben.
 Derselbe Befehl funktioniert im Quellverzeichnis. Benötigt werden Bash, Python 3, systemd,
 die Ubuntu-Paketquellen einschließlich Universe und für den Kiosk ein
@@ -286,13 +289,14 @@ für die interne Installation vorgesehen.
 python3 -m unittest -q
 python3 deploy/build.py
 bash -n dist/install.sh
+(cd dist && sha256sum install.sh > SHA256SUMS && sha256sum -c SHA256SUMS)
 ```
 
 Das Buildskript verpackt eine feste Liste von Programmdateien und gibt
 die SHA-256-Prüfsumme der fertigen Datei aus. Für ein stabiles Release
-müssen die Versionsnummer in config.py und der Tag (z. B. v0.8.1) übereinstimmen.
+müssen die Versionsnummer in config.py und der Tag (z. B. v0.9.0) übereinstimmen.
 Die erzeugte Datei dist/install.sh als Release-Datei mit dem Namen install.sh
-hochladen. Das gleichnamige Startskript im Projektstamm benötigt den ganzen
+zusammen mit `SHA256SUMS` hochladen. Das gleichnamige Startskript im Projektstamm benötigt den ganzen
 Quellordner und eignet sich nicht als einzelne Release-Datei.
 
 Der folgende Befehl für die Online-Erstinstallation führt das veröffentlichte Skript
@@ -316,7 +320,28 @@ curl -fsSL https://github.com/Bigwebwasher/ApoDisplay/releases/latest/download/i
 
 Die Wiedergabe und die Verwaltung funktionieren offline. Für Online-Updates
 benötigt der Updatedienst Zugang zu GitHub und bei fehlenden Paketen zu den
-Ubuntu-Paketquellen. Es gibt keine automatische Online-Prüfung.
+Ubuntu-Paketquellen. Die Suche nach Software-Updates erfolgt nur auf Anforderung.
+
+## Monatsangebote
+
+[Einrichtung und Anzeigefristen](README.md#monatsangebote) · Für den Abruf
+benötigt der Dienst `apodisplay-offers.service` ausgehenden HTTPS-Zugriff auf
+`www.meineapotheke.de` und `image.live.productservice.production.curacado.cloud`.
+Er liest die Shopseiten aus. Änderungen am Seitenaufbau können den Import
+unterbrechen. Eine korrekte Systemzeit ist für die Freigabe erforderlich.
+
+Der Timer prüft minütlich lokal, ob ein Abruf fällig ist. Ohne konfigurierte
+Quelle bleibt der Dienst offline. **Jetzt aktualisieren** löst über
+`apodisplay-offers.path` einen Abruf aus. Produkte, Bilder und Folien liegen
+in `/var/lib/apodisplay/angebote.sqlite`. Ein neuer Bestand ersetzt den alten
+erst nach erfolgreicher Verarbeitung. Meldet der Shop eine leere Liste,
+pausiert die Anzeige sofort. Erst eine erneute leere Antwort nach mindestens
+einer Stunde löscht den Bestand.
+
+**Löschen** entfernt ein einzelnes Produkt. Bei der nächsten Aktualisierung
+bleibt es ausgeblendet. **Gelöschte erneut laden** hebt die Sperren auf.
+Für einen Shopwechsel zuerst **Quelle und Angebote entfernen** wählen.
+Bestehende ZIP-Sicherungen bleiben dabei erhalten.
 
 ## Bedienung
 
@@ -379,8 +404,10 @@ Ubuntu-Paketquellen. Es gibt keine automatische Online-Prüfung.
   Sicherung auf der Systemseite wählen. Die Anwendung sichert vorher den
   aktuellen Stand. Fehlen darin Dateien, werden unvollständige Medien in
   dieser zusätzlichen Sicherung ausgelassen. Passwort und Sitzungen sind keine Archivbestandteile.
-  Für einen Rechnerwechsel die eigenen unveränderten ZIPs als Dienstbenutzer
-  ins Sicherungsverzeichnis kopieren. Nur vertrauenswürdige Archive verwenden.
+  Für einen Rechnerwechsel die eigene unveränderte ZIP-Datei mit ihrem ursprünglichen
+  Dateinamen auf den Zielrechner übertragen. Im Ordner mit der Datei
+  `sudo install -o apodisplay-web -g apodisplay-web -m 600 DATEINAME.zip /var/lib/apodisplay/backups/`
+  ausführen. Dabei einen bereits vorhandenen Dateinamen nicht überschreiben. Nur vertrauenswürdige Archive verwenden.
   Alte Sicherungen bei Bedarf löschen. Der verfügbare Speicher muss für
   die Sicherung und für eine entpackte Kopie ausreichen.
 - „Protokolle löschen“ leert nach Bestätigung das aktuelle Fehlerprotokoll
@@ -417,6 +444,8 @@ Ubuntu-Paketquellen. Es gibt keine automatische Online-Prüfung.
 ## Tests
 
 `python3 -m unittest -v` führt die Tests mit temporären Daten aus.
+`test_offers.py` prüft Abruf, Monatswechsel, Ausfälle und Sicherungen.
+`test_install.py` und `test_webupdate.py` prüfen Installation und Updates.
 test_app.py prüft die Kernfunktionen. test_release.py deckt unter anderem
 Löschfehler, Wiederherstellung mit fehlenden Dateien, gleichzeitige Bedienung
 während der Sicherung, Sitzungen, Zwischenspeicherung und Speichergrenzen ab.

@@ -1,0 +1,8 @@
+[Unit]
+Description=ApoDisplay – fällige Angebotsabrufe
+[Timer]
+OnCalendar=*:*
+Persistent=true
+AccuracySec=1s
+[Install]
+WantedBy=timers.target

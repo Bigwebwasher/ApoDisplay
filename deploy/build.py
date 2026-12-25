@@ -8,13 +8,14 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = """
-LICENSE install.sh app.py auth.py backup.py config.py media.py operations.py playlist.py storage.py
+LICENSE install.sh angebote.py folien.py app.py auth.py backup.py config.py media.py operations.py playlist.py storage.py
 deploy/apodisplay-update.socket deploy/apodisplay-update@.service
 deploy/install.sh deploy/setup.py deploy/update.py deploy/kiosk.py deploy/apodisplay
 deploy/apodisplay-control.socket deploy/apodisplay-control@.service
+deploy/apodisplay-offers.path deploy/apodisplay-offers.timer deploy/apodisplay-offers.service
 deploy/apodisplay.service deploy/apodisplay-kiosk.service
-static/admin.js static/display.js static/library.js static/operations.js static/session.js static/style.css
-templates/admin.html templates/display.html templates/library.html templates/operations.html templates/playlist.html
+static/offers.svg static/admin.js static/display.js static/library.js static/operations.js static/session.js static/style.css
+templates/angebote.html templates/angebot-folie.html templates/admin.html templates/display.html templates/library.html templates/operations.html templates/playlist.html
 """.split()
 
 

@@ -1,0 +1,96 @@
+<style>
+.mea-box{background:var(--paper);border:1px solid var(--edge);padding:20px;border-radius:14px;margin-bottom:24px}
+.mea-box p{margin:8px 0 0}.mea-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mea-line input{flex:1;min-width:min(100%,310px);padding:11px;font-size:14px}
+.mea-price{font-size:23px;font-weight:730;color:light-dark(#058550,#95e2ba)}
+.mea-grid img{background:white;object-fit:contain;padding:10px;width:100%;height:166px;border-radius:9px}
+.mea-grid h2{margin-bottom:4px}.mea-grid article small{display:block;margin-bottom:14px}
+.mea-grid a{color:inherit;text-decoration:none}.mea-grid a:hover{text-decoration:underline}
+.mea-grid form{border-top:1px solid var(--edge);padding-top:10px}
+.mea-grid button{font-size:13px}.mea-label{background:var(--soft);border-radius:8px;padding:7px 12px}
+.mea-state{display:inline-block;font-weight:650;color:light-dark(#058550,#95e2ba)}
+.mea-state.warning{color:light-dark(#915500,#ffd58c)}
+.mea-state.paused{color:light-dark(#a82e3a,#ffa1aa)}
+.mea-state::before{content:"";display:inline-block;border-radius:50%;width:.6em;height:.6em;background:currentColor;margin-right:.5em}
+#slides{width:min(96vw,1440px,145vh);padding:12px}
+#slides iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:6px;pointer-events:none}
+#slides .mea-line{justify-content:center;margin-top:12px;gap:8px}
+#slides a{color:inherit;margin-inline:auto}
+.mea-grid form{flex-wrap:wrap}
+.mea-grid .mea-line{gap:4px}
+</style>
+{% macro fields() %}{{ token() }}<input type="hidden" name="rev" value="{{ feed.rev }}">{% endmacro %}
+{% macro euros(n) %}{{ '%d,%02d'|format(n//100,n%100) }} €{% endmacro %}
+<div class="top"><div><h1>Monatsangebote</h1>
+<small>Die Einblendung wird in der Wiedergabeliste gesteuert.</small></div>
+{% if feed.shop %}<span class="mea-label">{{ feed.seller or 'Shop' }} · {{ products|length }} Angebote</span>{% endif %}</div>
+<section class="mea-box"><h2><label for="shopurl">Shop-Adresse</label></h2>
+<form method="post" class="mea-line">{{ fields() }}
+<input id="shopurl" name="value" type="url" required placeholder="https://www.meineapotheke.de/shop/…" value="{{ feed.shop }}" {% if feed.shop %}readonly{% endif %}>
+<button name="action" value="sync" class="add" {% if busy or (waiting and feed.shop) %}disabled{% endif %}>{{ 'Abruf läuft …' if busy else 'Jetzt aktualisieren' if feed.shop else 'Angebote abrufen' }}</button>
+</form>
+{% if busy %}<p role="status">Die Angebote und Bilder werden geladen …</p><script>setTimeout(()=>location.reload(),3500)</script>
+{% endif %}
+{% if feed.shop %}
+{% if not busy %}
+<p role="status"><span class="mea-state {{ level }}">{{ {'ok':'Angebote aktuell','empty':'Keine Angebote zur Anzeige','warning':'Aktualisierung fehlgeschlagen','paused':'Angebotswiedergabe ausgesetzt'}[level] }}</span>
+{% if message %} · {{ message }}{% endif %}
+{% if feed.error and level == 'paused' %} · {{ feed.error }}{% endif %}</p>
+{% endif %}
+<p><small>Letzter erfolgreicher Abruf · {{ when(feed.success) }}
+{% if not busy %}<br>Nächster Abruf · {{ when(feed.due) }}{% endif %} · Ortszeit Berlin</small></p>
+{% else %}<p><small>Die Startseite des mea-Shops genügt. Die Angebotsseiten und Produktbilder werden automatisch ermittelt.</small></p>{% endif %}
+</section>
+{% if feed.shop %}
+<div class="top"><div><h2 style="margin:0">Gespeicherte Angebote</h2>
+<small>Vergleichspreise laut Shop (AVP/UVP). Kein verbindliches Enddatum im Datenfeed.</small></div>
+<div class="mea-line">
+{% if hidden_count %}<form method="post">{{ fields() }}<input type="hidden" name="value" value="{{ feed.shop }}">
+<button name="action" value="unhide" {% if busy or waiting %}disabled{% endif %}>Gelöschte erneut laden ({{ hidden_count }})</button></form>{% endif %}
+<form method="post" onsubmit="return confirm('Alle lokalen Angebote und Bilder löschen und den automatischen Abruf stoppen?')">{{ fields() }}
+<button name="action" value="clear" class="danger">Quelle und Angebote entfernen</button></form></div></div>
+<div class="library mea-grid">
+{% for p in products %}
+<article><img src="/angebote/bild/{{ p.sku }}?v={{ feed.rev }}" alt="" loading="lazy">
+<h2><a href="{{ p.link }}" target="_blank" rel="noopener noreferrer">{{ p.title }} ↗</a></h2>
+<small>{{ p.pack }} · PZN {{ p.sku }}{% if p.stock!='InStock' %} · Verfügbarkeit prüfen{% endif %}</small>
+<form method="post" onsubmit="return confirm('Angebot und Bild lokal löschen? Beim nächsten Abruf bleibt das Angebot ausgeblendet, solange es im Shop gelistet ist.')">
+{{ fields() }}<input type="hidden" name="value" value="{{ p.sku }}">
+<div><span class="mea-price">{{ euros(p.price) }}</span> {% if p.old and p.old>p.price %}<s>{{ euros(p.old) }}</s>{% endif %}</div>
+<div class="mea-line">{% if p.ready %}<button type="button" class="add" data-slide="/angebote/folie/{{ p.sku }}">Vorschau</button>{% endif %}
+<button class="danger" name="action" value="delete" aria-label="{{ p.title }} löschen">Löschen</button></div></form>
+</article>
+{% else %}{% if not busy %}<p>Keine lokal gespeicherten Angebote.</p>{% endif %}{% endfor %}
+</div>{% endif %}
+
+<dialog id="slides" aria-label="Angebotsvorschau">
+<iframe title="Monatsangebot" tabindex="-1"></iframe>
+<div class="mea-line">
+<button id="backSlide" aria-label="Vorheriges Angebot">←</button>
+<span aria-live="polite"></span>
+<button id="nextSlide" aria-label="Nächstes Angebot">→</button>
+<a target="_blank" rel="noopener">Großansicht ↗</a>
+<button id="closeSlide" autofocus>Schließen</button>
+</div></dialog>
+<script>
+(()=>{
+ const modal=document.getElementById('slides');
+ const items=Array.from(document.querySelectorAll('[data-slide]'));
+ const frame=modal.querySelector('iframe');
+ let pos=0;
+ function show(i){
+   pos=(i+items.length)%items.length;
+   frame.src=modal.querySelector('a').href=items[pos].dataset.slide;
+   modal.querySelector('span').textContent=(pos+1)+' / '+items.length;
+ }
+ items.forEach((button,i)=>button.onclick=()=>{modal.showModal();show(i)});
+ modal.querySelector('#backSlide').onclick=()=>show(pos-1);
+ modal.querySelector('#nextSlide').onclick=()=>show(pos+1);
+ modal.querySelector('#closeSlide').onclick=()=>modal.close();
+ modal.onclose=()=>frame.removeAttribute('src');
+ modal.onkeydown=e=>{
+   if(e.key==='ArrowRight')show(pos+1);
+   if(e.key==='ArrowLeft')show(pos-1);
+ };
+})();
+</script>

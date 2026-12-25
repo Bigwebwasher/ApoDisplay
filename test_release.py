@@ -1,6 +1,5 @@
 """Regression cases for the 0.6 release. All data lives in TemporaryDirectory."""
 
-import json
 import sqlite3
 import time
 import unittest

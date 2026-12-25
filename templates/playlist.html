@@ -15,7 +15,9 @@
 {% if items|length > 1 %}
 <i class="grip" aria-hidden="true" title="Zum Verschieben ziehen"></i>
 {% endif %}
-<img draggable="false" src="/thumb/{{ item.id }}" alt="" loading="lazy">
+{% if item.kind == 'offers' %}
+<img draggable="false" alt="" style="background:#d8efe4" src="/static/offers.svg">
+{% else %}<img draggable="false" src="/thumb/{{ item.id }}" alt="" loading="lazy">{% endif %}
 <span><b>{{ item.title }}</b><small></small></span>
 </button>
 <button class="duration" aria-label="Dauer ändern für {{ item.title }}"></button>
@@ -27,7 +29,7 @@
 </section>
 <aside>
 <h2>Bildschirmvorschau</h2>
-<div id="art"><img alt="Vorschau" hidden><video muted playsinline hidden></video><span>ApoDisplay</span></div>
+<div id="art"><iframe hidden title="Monatsangebot" style="border:0;width:100%;aspect-ratio:16/9;pointer-events:none" tabindex="-1"></iframe><img alt="Vorschau" hidden><video muted playsinline hidden></video><span>ApoDisplay</span></div>
 <div class="line"><div id="progress"></div></div>
 <div class="controls">
 <button id="prev" aria-label="Zurück">❮</button>
@@ -43,10 +45,12 @@
 <input id="seconds" type="number" min="1" max="3600" required>
 <button id="plus" aria-label="Eine Sekunde mehr">+</button>
 </div>
+<a id="manageOffers" href="/angebote" hidden>Angebote verwalten →</a>
 <button id="delete">Aus Liste entfernen</button>
 </div>
 </aside>
 </div>
 <footer><span id="note" role="status">Änderungen werden automatisch gespeichert.</span>
 <button id="undo" disabled>↶ Rückgängig</button></footer>
+<script id="catalog" type="application/json">{{ offers|tojson }}</script>
 <script src="/static/admin.js"></script>

@@ -22,7 +22,9 @@ BACKUPS = Path("/var/backups/apodisplay")
 KIOSK = "apodisplay-kiosk"
 WEB = "apodisplay"
 CONTROL = "apodisplay-control.socket"
-PACKAGES = "python3-flask python3-pil gunicorn poppler-utils ffmpeg python3-psutil".split()
+OFFERS = "apodisplay-offers.service"
+TRIGGERS = ("apodisplay-offers.path", "apodisplay-offers.timer")
+PACKAGES = "tzdata ca-certificates python3-flask python3-pil gunicorn poppler-utils ffmpeg python3-psutil".split()
 GRAPHICS = """procps cage wlrctl python3-gi gir1.2-webkit-6.0 gstreamer1.0-libav
 gstreamer1.0-plugins-good gstreamer1.0-plugins-base
 fonts-dejavu-core libgl1-mesa-dri kbd dbus-user-session""".split()
@@ -68,6 +70,7 @@ def paths(kiosk):
     files = [APP, DATA, APP.parent / "update.py", Path("/usr/local/bin/apodisplay"),
              UNITS / "apodisplay.service", UNITS / "apodisplay-update.socket",
              UNITS / "apodisplay-update@.service"]
+    files.extend(UNITS / name for name in (OFFERS, *TRIGGERS))
     if kiosk:
         files += [APP.parent / "kiosk.py", UNITS / (KIOSK + ".service"),
                   UNITS / CONTROL, UNITS / "apodisplay-control@.service"]
@@ -209,6 +212,8 @@ def install(args):
     display = active(KIOSK) if has_kiosk else kiosk
     control = has_kiosk and active(CONTROL)
     first_update_socket = not (UNITS / "apodisplay-update.socket").exists()
+    previous = [unit for unit in TRIGGERS if (UNITS / unit).exists() and active(unit)]
+    first_triggers = [unit for unit in TRIGGERS if not (UNITS / unit).exists()]
     folder = None
     try:
         if existing:
@@ -219,6 +224,10 @@ def install(args):
                 call("systemctl", "stop", KIOSK)
             if running:
                 call("systemctl", "stop", WEB)
+            if previous:
+                call("systemctl", "stop", *previous)
+            if (UNITS / OFFERS).exists():
+                call("systemctl", "stop", OFFERS)
             folder = snapshot(files)
         progress("install")
         call("bash", SOURCE / "install.sh", *(["--kiosk"] if kiosk else []),
@@ -230,6 +239,11 @@ def install(args):
             call("systemctl", "--quiet", "enable", WEB)
         progress("verify")
         verify(display)
+        if not (DATA / "angebote.sqlite").is_file():
+            raise RuntimeError("Angebotsdatenbank fehlt.")
+        call("systemctl", "--quiet", "enable", "--now", *TRIGGERS)
+        if not all(active(unit) for unit in TRIGGERS):
+            raise RuntimeError("Automatischer Angebotsabruf ist nicht aktiv.")
         if existing and not running and not display:
             call("systemctl", "stop", WEB)
     except BaseException:
@@ -237,6 +251,9 @@ def install(args):
             progress("rollback")
             print("Installation fehlgeschlagen. Vorherigen Zustand wiederherstellen.", flush=True)
             if folder:
+                if first_triggers:
+                    subprocess.run(["systemctl", "--quiet", "disable", *first_triggers])
+                subprocess.run(["systemctl", "stop", *TRIGGERS, OFFERS])
                 for unit in ([CONTROL, KIOSK, WEB] if kiosk else [WEB]):
                     subprocess.run(["systemctl", "stop", unit])
                 if first_update_socket:
@@ -246,6 +263,8 @@ def install(args):
             for unit, enabled in ((WEB, running), (CONTROL, control), (KIOSK, display)):
                 if enabled:
                     call("systemctl", "start", unit)
+            if previous:
+                call("systemctl", "start", *previous)
             if running:
                 verify(display)
             progress("restored")

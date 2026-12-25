@@ -10,7 +10,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 from config import IDLE_SECONDS, LOGIN_LIMIT, LOGIN_WINDOW
 
-PUBLIC = {"state", "logo", "login", "static", "image", "video", "playlist", "display"}
+PUBLIC = {"display_offer", "state", "logo", "login", "static", "image", "video", "playlist", "display"}
 
 
 def register(app, password):
@@ -32,7 +32,7 @@ def register(app, password):
         now = int(time.time())
         if session.get("admin"):
             if (
-                now - session.get("last", 0) >= IDLE_SECONDS
+                not 0 <= now - session.get("last", 0) < IDLE_SECONDS
                 or session.get("identity") != hashlib.sha256(password.read_bytes()).hexdigest()
             ):
                 session.clear()

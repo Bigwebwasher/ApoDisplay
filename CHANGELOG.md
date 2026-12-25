@@ -1,5 +1,13 @@
 # Versionshistorie
 
+## 0.9.0
+
+- Monatsangebote über die Shop-Adresse von meineapotheke.de abrufen, lokal als Folien erzeugen und vor der Anzeige prüfen.
+- Pro Durchlauf ein zufälliges Angebot mit einstellbarer Position und Dauer zeigen.
+- Einzelne Angebote löschen, erneut laden oder die gesamte Quelle entfernen.
+- Den Bestand täglich um 03:00 Uhr aktualisieren und die Anzeige bei Ausfällen und zum Monatswechsel zeitlich begrenzen.
+- Angebotsdaten und Produktbilder in ZIP-Sicherungen aufnehmen. Ältere Sicherungen bleiben lesbar.
+
 ## 0.8.7
 
 - Zwei Sekunden nach dem Öffnen des Kioskfensters bewegt `wlrctl` den Mauszeiger einmalig nach rechts unten. Der transparente Zeiger bleibt aktiv.

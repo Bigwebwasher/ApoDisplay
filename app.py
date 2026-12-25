@@ -1,6 +1,7 @@
 import hashlib
 import os
 import auth
+import angebote
 import operations
 import playlist
 import storage
@@ -16,7 +17,6 @@ from flask import (
     abort,
     flash,
     g,
-    jsonify,
     redirect,
     render_template,
     request,
@@ -49,6 +49,7 @@ def create_app(directory=None):
             file.chmod(0o600)
 
     auth.register(app, password)
+    angebote.register(app, root)
 
     def db():
         if "db" not in g:
@@ -73,6 +74,8 @@ def create_app(directory=None):
             db().execute("ALTER TABLE media ADD COLUMN pages INTEGER NOT NULL DEFAULT 1")
 
         storage.initialize(db())
+        playlist.initialize(db())
+        angebote.initialize(root)
 
     importing = Lock()
 
@@ -108,10 +111,7 @@ def create_app(directory=None):
         return redirect("/bildschirm" if request.endpoint == "screen" else "/mediathek")
 
     def media():
-        return [
-            dict(row)
-            for row in db().execute("SELECT * FROM media WHERE pos IS NOT NULL ORDER BY pos")
-        ]
+        return playlist.ordered(db())
 
     def revision(items):
         return hashlib.sha256(repr(items).encode()).hexdigest()
@@ -119,7 +119,7 @@ def create_app(directory=None):
     @app.get("/")
     def home():
         items = media()
-        return render_template("admin.html", items=items, revision=revision(items))
+        return render_template("admin.html", items=items, revision=revision(items), offers=playlist.catalog(root)[1])
 
     @app.get("/mediathek")
     def library():
@@ -189,7 +189,7 @@ def create_app(directory=None):
                         flash("Dieses Medium ist bereits in der Wiedergabeliste.")
                         return redirect("/mediathek")
                     db().execute(
-                        "UPDATE media SET pos=(SELECT coalesce(max(pos),0)+1 FROM media) WHERE id=?",
+                        "UPDATE media SET pos=(SELECT max(pos)+1 FROM (SELECT pos FROM media UNION ALL SELECT pos FROM offer_slot)) WHERE id=?",
                         (uid,),
                     )
                 else:
@@ -244,7 +244,7 @@ def create_app(directory=None):
     def display():
         return render_template("display.html")
 
-    items = playlist.register(app, db, media, revision)
+    items = playlist.register(app, db, media, revision, root)
     operations.register(app, root, db, password, items)
     with app.app_context():
         storage.reconcile(root, db(), app.logger)

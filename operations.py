@@ -29,6 +29,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 from backup import Backups
 from config import VERSION, RESERVE
+from playlist import catalog
 import storage
 
 
@@ -42,11 +43,18 @@ def software_status():
         state = json.loads(UPDATE_STATE.read_text())
     except (OSError, ValueError):
         pass
+    if not isinstance(state, dict):
+        state = {}
     if state.get("phase") not in (None, "current", "available", "done", "error"):
-        if not psutil.pid_exists(state.get("worker", -1)):
+        pid = state.get("worker")
+        if type(pid) is not int or not 0 < pid < 2**31 or not psutil.pid_exists(pid):
             state = {"phase": "error", "error": "Auftrag unterbrochen. Bitte erneut prüfen."}
     elif state.get("target") and state.get("phase") in ("available", "error"):
-        if tuple(map(int, state["target"].split("."))) <= tuple(map(int, VERSION.split("."))):
+        try:
+            target = tuple(map(int, state["target"].split(".")))
+        except (AttributeError, ValueError):
+            target = ()
+        if len(target) != 3 or target <= tuple(map(int, VERSION.split("."))):
             state = {}
     return dict(state, installed=VERSION, enabled=UPDATE_SOCKET.is_socket())
 
@@ -128,6 +136,7 @@ def register(app, root, db, password, playlist):
     backups = Backups(root, int(os.getenv("APO_KEEP_BACKUPS", "0")))
     logfile = root / "errors.log"
     rotated = [root / "errors.log.1", root / "errors.log.2"]
+    offer_error = root / "offers-error.log"
     log_lock = RLock()
     if root == Path(os.getenv("APO_DATA") or app.instance_path):
         handler = RotatingFileHandler(logfile, maxBytes=256000, backupCount=len(rotated))
@@ -158,10 +167,13 @@ def register(app, root, db, password, playlist):
                 viewers[ip] = (now, current, mode, progress, since)
         with db():
             db().execute("BEGIN")
-            rev = storage.version(db())
+            rev = storage.version(db()) + "." + VERSION
+            if db().execute("SELECT active FROM offer_slot").fetchone()[0]:
+                rev += "." + catalog(root, rev)[0]
             if request.headers.get("X-Display-Version") == rev:
                 return "", 204
             config = settings()
+            config["reload"] += "." + VERSION
             if not config["visible"]:
                 config["logo"] = ""
             return jsonify(items=playlist(), version=rev, **config)
@@ -211,7 +223,7 @@ def register(app, root, db, password, playlist):
                 .execute("SELECT title,pages FROM media WHERE id=? AND active", (uid,))
                 .fetchone()
             )
-            text = item["title"] if item else "Kein Medium"
+            text = "Monatsangebote" if uid == "offers" else item["title"] if item else "Kein Medium"
             if item and item["pages"] > 1:
                 text += " · Seite " + (page or "1")
             label = {
@@ -324,6 +336,8 @@ def register(app, root, db, password, playlist):
                     if logfile.exists()
                     else []
                 )
+                if offer_error.is_file():
+                    errors.insert(0, offer_error.read_text(errors="replace"))
                 has_logs = bool(errors) or any(path.exists() for path in rotated)
             return render_template(
                 "admin.html",
@@ -340,6 +354,7 @@ def register(app, root, db, password, playlist):
                     for path in rotated:
                         path.unlink(missing_ok=True)
                     logfile.write_bytes(b"")
+                    offer_error.unlink(missing_ok=True)
                 flash("Fehlerprotokolle gelöscht.")
             except OSError:
                 flash("Die Fehlerprotokolle konnten nicht vollständig gelöscht werden.")

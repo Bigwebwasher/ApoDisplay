@@ -1,0 +1,53 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>{{ title }} · Monatsangebot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#102824;color:#103d36;font-family:"DejaVu Sans",sans-serif}main{width:1920px;height:1080px;position:absolute;overflow:hidden;transform-origin:0 0;background:white;top:50%;left:50%}
+.art{position:absolute;width:970px;height:1080px;top:56px;left:0;overflow:visible}
+.oval{position:absolute;left:-454px;top:-226px;width:1375px;height:1430px;border-radius:50%;background:radial-gradient(ellipse 42% 52% at 64% 48%,#fff 18%,#f6fcf9 44%,#d8efe4 80%,#b4e1cc 100%)}
+.oval:after,.oval:before{content:"";position:absolute;inset:30px;border:2px solid #fff9;border-radius:50%}.oval:after{inset:50px;border-color:#fff6}
+.drop{position:absolute;border-radius:50%;background:radial-gradient(ellipse 14% 7% at 29% 20%,white 8%,transparent 100%),radial-gradient(circle at 54% 40%,#ffffff26 45%,#88cbb055 64%,#ffffffbd 70%,#a9d8ca 78%);box-shadow:inset 4px 5px 8px #fff9,inset -3px -6px 9px #67b49c45,4px 12px 18px #3a86721a;border:1px solid #fffc;transform:rotate(-25deg)}
+.shadow{position:absolute;height:84px;border-radius:50%;background:radial-gradient(ellipse,#003c3240,transparent 68%);width:{{art.shadow}}px;left:{{431-art.shadow//2}}px;top:{{art.floor}}px}
+.product{position:absolute;mix-blend-mode:multiply;width:{{art.width}}px;height:{{art.height}}px;left:{{art.left}}px;top:{{art.top}}px;transform-origin:{{art.ox}}px {{art.oy}}px;transform:rotate({{art.angle}}deg)}
+.badge{position:absolute;background:#058550;width:226px;height:226px;border-radius:50%;display:grid;place-items:center;box-shadow:0 15px 34px #10674428;color:white;font-size:54px;letter-spacing:-3px;font-weight:bold;top:{{art.badge_top}}px;left:{{art.badge_left}}px}
+.badge:after{content:"";position:absolute;inset:9px;border-radius:50%;border:1.5px solid #ffffff66}
+section{position:absolute;left:1000px;width:850px;top:50%;transform:translateY(-50%);overflow-wrap:anywhere}
+.label{display:flex;align-items:center;gap:22px;font-size:30px;color:#058550;font-weight:bold;letter-spacing:5px;text-transform:uppercase}
+.label:before{content:"";display:inline-block;width:73px;height:5px;background:#058550}
+h1{font-size:78px;line-height:1.13;margin:41px 0 15px;letter-spacing:-.05em;text-wrap:balance}
+.desc{font-size:40px;line-height:1.37;letter-spacing:-1.3px;color:#365953;text-wrap:balance}
+.pack{margin-top:20px;display:inline-block;background:#d8efe4;color:#075e40;font-size:30px;font-weight:bold;padding:10px 24px;border-radius:14px}
+.rule{margin:56px 0 46px;background:#d6e7df;height:2px;width:780px}
+.ref{color:#49635b;font-size:36px}
+s{font-weight:bold;text-decoration-thickness:3px}
+.price{font-weight:bold;font-size:200px;color:#058550;line-height:1.16;margin-left:-10px;white-space:nowrap;letter-spacing:-.065em}
+.price span{font-size:.65em;letter-spacing:-.04em}
+</style>
+<main><div class="art"><div class="oval"></div>
+<div class="drop" style="width:146px;height:146px;left:78px;top:212px"></div>
+<div class="drop" style="width:52px;height:52px;left:150px;top:135px"></div>
+<div class="drop" style="width:86px;height:86px;left:121px;top:663px"></div>
+<div class="drop" style="width:130px;height:130px;left:692px;top:601px"></div>
+<div class="drop" style="width:42px;height:42px;left:777px;top:542px"></div>
+<div class="shadow"></div><img class="product" src="/angebote/bild/{{sku}}" alt="{{title}}">
+{% if discount %}<div class="badge">−{{discount}} %</div>{% endif %}</div>
+<section><div class="label">Monatsangebot</div>
+<h1>{{name}}</h1>{% if details %}<div class="desc">{{details}}</div>{% endif %}
+<div class="pack">{{pack}}</div><div class="rule"></div>
+{% if old %}<div class="ref">AVP/UVP &nbsp;<s>{{old}} €</s></div>{% endif %}
+<div class="price">{{price}} <span>€</span></div>
+</section>
+</main><script>
+const main=document.querySelector('main');
+function fit(){
+ const k=Math.min(innerWidth/1920,innerHeight/1080);
+ main.style.transform='scale('+k+') translate(-50%,-50%)';
+ for(const [sel,max,min,height] of [['.price',200,100,240],['h1',78,36,184],['.desc',40,26,116]]){
+   const el=document.querySelector(sel);
+   if(!el)continue;
+   for(let size=max;size>=min;size-=2){
+     el.style.fontSize=size+'px';
+     if(el.scrollWidth<=el.clientWidth && el.offsetHeight<=height)break;
+   }
+ }
+}
+window.addEventListener('resize',fit);fit();
+</script></html>
