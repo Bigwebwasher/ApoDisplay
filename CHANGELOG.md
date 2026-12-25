@@ -2,6 +2,8 @@
 
 ## 0.9.0
 
+**Monatsangebote (Alpha)** – Die optionale Shopintegration ist experimentell. [Grenzen und Verhalten bei Ausfällen](MONATSANGEBOTE.md)
+
 - Monatsangebote über die Shop-Adresse von meineapotheke.de abrufen, lokal als Folien erzeugen und vor der Anzeige prüfen.
 - Pro Durchlauf ein zufälliges Angebot mit einstellbarer Position und Dauer zeigen.
 - Einzelne Angebote löschen, erneut laden oder die gesamte Quelle entfernen.
