@@ -27,7 +27,9 @@ Die Verwaltung nutzt unverschlüsseltes HTTP. Die Anzeige unter `/display` und a
 
 ## Monatsangebote
 
-> **Alpha · Experimentelle Integration.** Der Import von meineapotheke.de kann ausfallen oder veraltete Preise übernehmen. Vor dem Einschalten und nach jedem Angebotswechsel die Vorschau mit den gültigen Angeboten der Apotheke abgleichen.
+> **Alpha · Nur für mea-Shops auf [meineapotheke.de](https://www.meineapotheke.de/).** Der Import wurde ausschließlich auf dieser Plattform getestet. Andere Shopsysteme werden nicht unterstützt.
+
+Der automatische Abruf kann ausfallen oder veraltete Preise übernehmen. Vor dem Einschalten und nach jedem Angebotswechsel die Vorschau mit den gültigen Angeboten der Apotheke abgleichen.
 
 Unter **Angebote** die Shop-Adresse eintragen und **Angebote abrufen** wählen. Nach der Prüfung den Eintrag **Monatsangebote** in der Wiedergabeliste aktivieren. Pro Durchlauf erscheint ein zufälliges Angebot.
 
