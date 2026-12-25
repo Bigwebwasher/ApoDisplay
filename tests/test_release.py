@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 from PIL import Image
 
-import test_app
+from . import test_app
 from app import create_app
 from backup import Backups
 from config import IDLE_SECONDS, LOGIN_LIMIT

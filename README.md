@@ -2,7 +2,7 @@
 
 ApoDisplay spielt Bilder, PDFs und Videos auf einem Mini-PC im Vollbild ab. Die Wiedergabeliste lässt sich im Browser über das lokale Netzwerk verwalten. Eigene Medien laufen auch ohne Internet. Nach einem Neustart startet die Anzeige automatisch.
 
-[Handbuch](PROJEKT.md) · [Terminalbefehle](PROJEKT.md#terminalbefehle) · [Fehlersuche](PROJEKT.md#dienste-und-diagnose) · [Versionshistorie](CHANGELOG.md) · [MIT-Lizenz](LICENSE)
+[Handbuch](docs/PROJEKT.md) · [Terminalbefehle](docs/PROJEKT.md#terminalbefehle) · [Fehlersuche](docs/PROJEKT.md#dienste-und-diagnose) · [Versionshistorie](CHANGELOG.md) · [MIT-Lizenz](LICENSE)
 
 ## Installation
 
@@ -14,7 +14,7 @@ Der folgende Befehl lädt den [aktuellen Installer](https://github.com/Bigwebwas
 curl -fsSL https://github.com/Bigwebwasher/ApoDisplay/releases/latest/download/install.sh | bash
 ```
 
-**Initialpasswort** – Bei der ersten Installation steht das zufällige Passwort im Terminal oder SSH-Fenster direkt unter **Erstes Verwaltungspasswort (bitte sicher aufbewahren)**. Es gibt kein Standardpasswort. [Passwort nachschlagen oder zurücksetzen](PROJEKT.md#initialpasswort)
+**Initialpasswort** – Bei der ersten Installation steht das zufällige Passwort im Terminal oder SSH-Fenster direkt unter **Erstes Verwaltungspasswort (bitte sicher aufbewahren)**. Es gibt kein Standardpasswort. [Passwort nachschlagen oder zurücksetzen](docs/PROJEKT.md#initialpasswort)
 
 ## Erste Schritte
 
@@ -33,7 +33,7 @@ Unter **Angebote** die Shop-Adresse eintragen und **Angebote abrufen** wählen. 
 
 Der Abruf benötigt Internet. Lokal gespeicherte Angebote bleiben bei einem Ausfall höchstens 48 Stunden ab dem letzten erfolgreichen Abruf sichtbar, längstens bis zum Monatsende. Für die Zeit ohne Angebote mindestens ein eigenes Medium aktiv lassen.
 
-[Einrichtung, Aktualisierungszeiten und Ausfälle](MONATSANGEBOTE.md)
+[Einrichtung, Aktualisierungszeiten und Ausfälle](docs/MONATSANGEBOTE.md)
 
 ## Sicherung und Updates
 
@@ -43,7 +43,7 @@ Vor einem Update unter **System → Datensicherung** eine ZIP-Sicherung erstelle
 apodisplay update
 ```
 
-[Offline-Installation und ältere Versionen](PROJEKT.md#version-und-aktualisierung-im-terminal) · [Sicherung wiederherstellen](PROJEKT.md#bildschirm-und-system) · [Kiosk anhalten und starten](PROJEKT.md#terminalbefehle)
+[Offline-Installation und ältere Versionen](docs/PROJEKT.md#version-und-aktualisierung-im-terminal) · [Sicherung wiederherstellen](docs/PROJEKT.md#bildschirm-und-system) · [Kiosk anhalten und starten](docs/PROJEKT.md#terminalbefehle)
 
 ## KI bei der Entwicklung
 

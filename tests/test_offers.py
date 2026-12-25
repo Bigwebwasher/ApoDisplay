@@ -10,7 +10,7 @@ from unittest.mock import patch, Mock
 from PIL import Image
 
 import angebote as offers
-import test_app
+from . import test_app
 
 SHOP = offers.HOST + "/shop/test/"
 CATEGORY = SHOP + "kategorie/1-monatsangebote/"

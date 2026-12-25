@@ -1,6 +1,6 @@
 # ApoDisplay – Handbuch
 
-[Kurzanleitung](README.md) · [Terminalbefehle](#terminalbefehle) · [Diagnose](#dienste-und-diagnose) · [Installation](#neuinstallation-und-update) · [Bedienung](#bedienung) · [Monatsangebote (Alpha)](MONATSANGEBOTE.md) · [Wartung](#betrieb-und-wartung)
+[Kurzanleitung](../README.md) · [Terminalbefehle](#terminalbefehle) · [Diagnose](#dienste-und-diagnose) · [Installation](#neuinstallation-und-update) · [Bedienung](#bedienung) · [Monatsangebote (Alpha)](MONATSANGEBOTE.md) · [Wartung](#betrieb-und-wartung)
 
 ## Start und Installation
 
@@ -287,7 +287,7 @@ für die interne Installation vorgesehen.
 
 ### Release vorbereiten
 
-Bei Änderungen an Import, Zeitsteuerung, Wiedergabe oder Sicherung der Monatsangebote im selben Commit [MONATSANGEBOTE.md](MONATSANGEBOTE.md) und die betroffenen Tests aktualisieren. Vor jeder Veröffentlichung die beschriebenen Fristen und Fehlerfälle mit `angebote.py`, den systemd-Diensten, `playlist.py`, `static/display.js`, `backup.py` und `test_offers.py` abgleichen. Den Alpha-Status in README, Handbuch, Änderungsprotokoll und Release-Hinweisen prüfen.
+Bei Änderungen an Import, Zeitsteuerung, Wiedergabe oder Sicherung der Monatsangebote im selben Commit [MONATSANGEBOTE.md](MONATSANGEBOTE.md) und die betroffenen Tests aktualisieren. Vor jeder Veröffentlichung die beschriebenen Fristen und Fehlerfälle mit `angebote.py`, den systemd-Diensten, `playlist.py`, `static/display.js`, `backup.py` und `tests/test_offers.py` abgleichen. Den Alpha-Status in README, Handbuch, Änderungsprotokoll und Release-Hinweisen prüfen.
 
 ```sh
 python3 -m unittest -q
@@ -430,10 +430,10 @@ Ubuntu-Paketquellen. Die Suche nach Software-Updates erfolgt nur auf Anforderung
 
 ## Tests
 
-`python3 -m unittest -v` führt die Tests mit temporären Daten aus.
-`test_offers.py` prüft Abruf, Monatswechsel, Ausfälle und Sicherungen.
-`test_install.py` und `test_webupdate.py` prüfen Installation und Updates.
-test_app.py prüft die Kernfunktionen. test_release.py deckt unter anderem
+`python3 -m unittest -v` im Projektstamm führt die Tests mit temporären Daten aus.
+`tests/test_offers.py` prüft Abruf, Monatswechsel, Ausfälle und Sicherungen.
+`tests/test_install.py` und `tests/test_webupdate.py` prüfen Installation und Updates.
+`tests/test_app.py` prüft die Kernfunktionen. `tests/test_release.py` deckt unter anderem
 Löschfehler, Wiederherstellung mit fehlenden Dateien, gleichzeitige Bedienung
 während der Sicherung, Sitzungen, Zwischenspeicherung und Speichergrenzen ab.
 Zum Prüfen der Skripte mit installiertem Node.js im Projektverzeichnis:
