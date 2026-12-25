@@ -1,0 +1,29 @@
+name: Unterstützte Shopplattform im bestehenden Release nennen
+on:
+  push:
+    branches: [codex/notes-mea-090]
+permissions:
+  contents: write
+jobs:
+  notes:
+    if: github.repository == 'Bigwebwasher/ApoDisplay'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Nur Plattformhinweis im Beschreibungstext ergänzen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          api = 'repos/Bigwebwasher/ApoDisplay/releases/'
+          data = json.loads(subprocess.check_output(['gh','api',api+'tags/v0.9.0']))
+          assert data['tag_name']=='v0.9.0'
+          text = data['body']
+          title = '# ApoDisplay 0.9.0 – Monatsangebote (Alpha)'
+          note = '**Nur für mea-Shops auf [meineapotheke.de](https://www.meineapotheke.de/).** Der Import wurde ausschließlich auf dieser Plattform getestet. Andere Shopsysteme werden nicht unterstützt.'
+          assert text.startswith(title) and note not in text
+          body = text.replace(title,title+'\n\n'+note,1)
+          result = subprocess.check_output(['gh','api',api+str(data['id']),'-X','PATCH','-f','body='+body])
+          assert json.loads(result)['body']==body
+          PY
