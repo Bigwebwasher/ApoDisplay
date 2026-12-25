@@ -18,12 +18,12 @@
 <section>
 <h2>Gestaltung</h2>
 <form method="post" enctype="multipart/form-data" class="stack">{{ token() }}
-<label>Übergang<select name="effect">{% for val,text in [('none','Direkter Wechsel'),('fade','Sanft überblenden'),('slide','Sanft einschieben')] %}<option value="{{ val }}" {{ 'selected' if config.effect==val }}>{{ text }}</option>{% endfor %}</select></label>
+<label>Übergang<select name="effect">{% for val,text in options.EFFECTS.items() %}<option value="{{ val }}" {{ 'selected' if config.effect==val }}>{{ text }}</option>{% endfor %}</select></label>
 <div class="file"><label>Logo auswählen<input type="file" name="logo" accept="image/png,image/webp,image/jpeg"></label><output>{{ "Logo gespeichert" if config.logo else "Noch kein Logo" }}</output></div>
 <small>PNG, WebP oder JPG · möglichst mit transparentem Hintergrund</small>
 <label><input name="visible" type="checkbox" {{ 'checked' if config.visible }}> Logo einblenden</label>
-<label>Position<select name="corner">{% for val,text in [('tl','Oben links'),('tr','Oben rechts'),('bl','Unten links'),('br','Unten rechts')] %}<option value="{{ val }}" {{ 'selected' if config.corner==val }}>{{ text }}</option>{% endfor %}</select></label>
-<label>Breite<select name="size">{% for size in ['10','14','20'] %}<option value="{{ size }}" {{ 'selected' if config.size==size }}>{{ size }} %</option>{% endfor %}</select></label>
+<label>Position<select name="corner">{% for val,text in options.CORNERS.items() %}<option value="{{ val }}" {{ 'selected' if config.corner==val }}>{{ text }}</option>{% endfor %}</select></label>
+<label>Breite<select name="size">{% for size in options.SIZES %}<option value="{{ size }}" {{ 'selected' if config.size==size }}>{{ size }} %</option>{% endfor %}</select></label>
 <button name="action" value="design" class="add">Gestaltung speichern</button>
 </form>
 </section>

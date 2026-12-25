@@ -9,7 +9,7 @@ Group=apodisplay-web
 WorkingDirectory=/opt/apodisplay/app
 Environment=APO_DATA=/var/lib/apodisplay
 ExecStart=/usr/bin/python3 -IB /opt/apodisplay/app/angebote.py
-TimeoutStartSec=5min
+TimeoutStartSec=10min
 PrivateTmp=yes
 PrivateDevices=yes
 NoNewPrivileges=yes

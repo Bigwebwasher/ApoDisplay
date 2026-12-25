@@ -89,6 +89,43 @@ class OffersTest(unittest.TestCase):
     def items(self):
         return self.viewer.get("/state").json["items"]
 
+    def test_request_without_worker(self):
+        self.change("sync", SHOP)
+        self.assertIn("location.reload()", self.client.get("/angebote").text)
+        self.clock.time.return_value += 60
+        page = self.client.get("/angebote").text
+        self.assertNotIn("location.reload()", page)
+        self.assertIn("Abruf unterbrochen", page)
+        self.assertIn("Jetzt aktualisieren", page)
+        self.assertTrue(self.items())
+        self.refresh()
+        self.assertIn("Angebote aktuell", self.client.get("/angebote").text)
+
+    def test_worker_timeout(self):
+        self.change("sync", SHOP)
+        with self.assertRaises(SystemExit):
+            offers.sync(self.root, Mock(side_effect=SystemExit))
+        start = self.clock.time.return_value
+        self.assertEqual(self.state()["due"], start + 3600)
+        self.clock.time.return_value += 599
+        self.assertIn("location.reload()", self.client.get("/angebote").text)
+        self.clock.time.return_value += 1
+        self.assertIn("Abruf unterbrochen", self.client.get("/angebote").text)
+        self.refresh()
+        self.assertTrue(self.state()["running"])
+        self.change("sync", SHOP)
+        self.refresh()
+        self.assertFalse(self.state()["running"])
+
+    def test_titles_preserve_words(self):
+        from folien import split_title
+        for title in ("Pflege Hyaluron Feuchtigkeitskomplex", "Produkt 500 mg Tabletten",
+                      "Ein beliebiger langer Produktname mit mehreren Wörtern", "A"*60):
+            name, detail = split_title(title)
+            self.assertEqual((name + " " + detail).strip(), title)
+        self.assertEqual(split_title("Produkt 500 mg Tabletten"), ("Produkt", "500 mg Tabletten"))
+        self.assertTrue(split_title("Ein beliebiger langer Produktname mit mehreren Wörtern")[1])
+
     def test_slide_access(self):
         self.assertEqual(self.items()[0]["offers"], ["00000000", "00000001"])
         path = "/display/offer/00000000"

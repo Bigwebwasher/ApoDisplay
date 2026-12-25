@@ -3,6 +3,7 @@ import sqlite3
 import time
 from flask import abort, g, jsonify, redirect, request
 
+from config import MAX_SECONDS
 from angebote import available, database, expires, source
 
 SLOT = "offers"
@@ -63,7 +64,7 @@ def register(app, db, media, revision, root):
                 db().execute(f"UPDATE {table} SET active=1-active WHERE id=?", (uid,))
             elif action == "duration":
                 seconds = request.form.get("seconds", type=int)
-                if rows[index]["kind"] == "video" or not seconds or not 1 <= seconds <= 3600:
+                if rows[index]["kind"] == "video" or not seconds or not 1 <= seconds <= MAX_SECONDS:
                     abort(400)
                 db().execute(f"UPDATE {table} SET seconds=? WHERE id=?", (seconds, uid))
             elif action in ("move", "up", "down"):

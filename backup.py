@@ -17,7 +17,7 @@ from PIL import Image
 
 import angebote
 import folien
-from config import DEFAULTS, MAX_PAGES, MAX_VIDEO
+from config import DEFAULTS, MAX_PAGES, MAX_VIDEO, MAX_SECONDS, valid_design
 from storage import (
     filenames,
     file_transaction,
@@ -38,9 +38,7 @@ def validate(data):
         raise BadZipFile()
     cfg = DEFAULTS | cfg
     if (
-        cfg["effect"] not in ("fade", "slide", "none")
-        or cfg["size"] not in ("10", "14", "20")
-        or cfg["corner"] not in ("tl", "tr", "bl", "br")
+        not valid_design(cfg)
         or not re.fullmatch(r"(?:[0-9a-f]{32})?", cfg["logo"])
         or any(type(cfg[key]) is not bool for key in ("paused", "black", "visible"))
         or (cfg["visible"] and not cfg["logo"])
@@ -61,7 +59,7 @@ def validate(data):
             or not 1 <= pages <= MAX_PAGES
             or (row["kind"] != "pdf" and pages != 1)
             or type(row["seconds"]) is not int
-            or not 1 <= row["seconds"] <= (MAX_VIDEO if row["kind"] == "video" else 3600)
+            or not 1 <= row["seconds"] <= (MAX_VIDEO if row["kind"] == "video" else MAX_SECONDS)
             or type(row["active"]) is not int
             or row["active"] not in (0, 1)
             or (pos is None and row["active"])
@@ -118,7 +116,7 @@ def offer_files(data, items):
         or any(type(slot[k]) is not int for k in ("pos", "seconds", "active"))
         or not 1 <= slot["pos"] <= 2147483647
         or slot["pos"] in {i["pos"] for i in items}
-        or not 1 <= slot["seconds"] <= 3600
+        or not 1 <= slot["seconds"] <= MAX_SECONDS
         or slot["active"] not in (0, 1)
         or not isinstance(hidden, list)
         or not isinstance(products, list)
@@ -196,7 +194,7 @@ class Backups:
             reverse=True,
         )
 
-    def prune(self, protect=()):
+    def prune(self):
         if self.limit <= 0:
             return
         files = [
@@ -205,8 +203,7 @@ class Backups:
             if re.fullmatch(r"\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d_[0-9a-f]{6}\.zip", name)
         ]
         for path in sorted(files, key=lambda p: p.stat().st_mtime_ns, reverse=True)[self.limit :]:
-            if path.name not in protect:
-                path.unlink()
+            path.unlink()
 
     def snapshot(self, conn, recovery=False):
         name = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_") + secrets.token_hex(3) + ".zip"

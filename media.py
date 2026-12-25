@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 
 from PIL import Image, ImageOps
-from config import MAX_UPLOAD, MAX_PAGES, MAX_VIDEO
+from config import MAX_UPLOAD, MAX_PAGES, MAX_VIDEO, UPLOAD_MIB, IMAGE_MP
 from storage import require_space
 
 
@@ -28,16 +28,16 @@ def convert(upload, folder, uid):
     upload.stream.seek(0, 2)
     size = upload.stream.tell()
     upload.stream.seek(0)
+    if size > MAX_UPLOAD:
+        raise ValueError(f"Bitte eine Datei bis {UPLOAD_MIB} MiB wählen.")
     require_space(folder, size * 2)
     upload.save(source)
-    if source.stat().st_size > MAX_UPLOAD:
-        raise ValueError("Bitte eine Datei bis 256 MiB wählen.")
     suffix = Path(upload.filename).suffix.lower()
     if suffix == ".pdf":
         info = run("pdfinfo", source, timeout=10)
         match = re.search(r"^Pages:\s+(\d+)", info, re.M)
         if not match or not 1 <= int(match[1]) <= MAX_PAGES:
-            raise ValueError("Bitte ein PDF mit maximal 50 Seiten wählen.")
+            raise ValueError(f"Bitte ein PDF mit maximal {MAX_PAGES} Seiten wählen.")
         pages = int(match[1])
         require_space(folder, pages * 12 * 1024**2)
         run(
@@ -70,7 +70,7 @@ def convert(upload, folder, uid):
         safe = ("-protocol_whitelist", "file", "-format_whitelist", "mov,matroska,webm")
         length = float(run(*probe, *safe, source, timeout=15))
         if not 0 < length <= MAX_VIDEO:
-            raise ValueError("Bitte ein Video mit maximal 10 Minuten Länge wählen.")
+            raise ValueError(f"Bitte ein Video mit maximal {MAX_VIDEO // 60} Minuten Länge wählen.")
         require_space(folder, int(length * 1050000) + 8 * 1024**2)
         ffmpeg = ("ffmpeg", "-nostdin", "-v", "error", "-threads", "2")
         run(
@@ -86,7 +86,7 @@ def convert(upload, folder, uid):
             "-vf",
             "scale=w='min(1920,iw)':h='min(1080,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2:reset_sar=1",
             "-t",
-            "601",
+            str(MAX_VIDEO + 1),
             "-c:v",
             "libx264",
             "-threads",
@@ -113,8 +113,8 @@ def convert(upload, folder, uid):
         return "video", 1, seconds
 
     with Image.open(source, formats=["JPEG", "PNG", "WEBP"]) as img:
-        if img.width * img.height > 24000000:
-            raise ValueError("Bitte ein Bild mit maximal 24 Megapixeln wählen.")
+        if img.width * img.height > IMAGE_MP * 1_000_000:
+            raise ValueError(f"Bitte ein Bild mit maximal {IMAGE_MP} Megapixeln wählen.")
         img.thumbnail((3840, 3840))
         image = ImageOps.exif_transpose(img).convert("RGBA")
         background = Image.new("RGB", image.size, "white")

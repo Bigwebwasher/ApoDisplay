@@ -19,15 +19,10 @@ def money(n):
 
 def split_title(title):
     title = " ".join(title.split())
-    if title.endswith(" Hyaluron Feuchtigkeitskomplex"):
-        return (
-            title.removesuffix(" Hyaluron Feuchtigkeitskomplex"),
-            "Feuchtigkeitskomplex mit Hyaluron",
-        )
-    match = re.search(
-        r"\s+(?=\d+(?:[.,]\d+)?\s*(?:mg|g|ml)(?:[/+ ]|$)|bei |sterile |samtweich|zuckerfrei|Trinkfläschchen|Mentholgeschmack|Zitrus-Honig)",
-        title,
-    )
+    match = re.search(r"\s+(?=\d+(?:[.,]\d+)?\s*(?:mg|g|ml)(?:[/+ ]|$)|bei )", title)
+    if not match and len(title) > 40:
+        middle = len(title) // 2
+        match = min(re.finditer(" ", title), key=lambda m: abs(m.start() - middle), default=None)
     if match:
         return title[: match.start()], title[match.end() :]
     return title, ""

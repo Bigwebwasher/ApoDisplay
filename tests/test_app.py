@@ -27,6 +27,18 @@ class DisplayTest(unittest.TestCase):
             data["token"] = session["token"]
         self.assertEqual(self.client.post(url, data=data).status_code, 302)
 
+    def test_empty_playlist_and_options(self):
+        import config
+        page = self.client.get("/").text
+        self.assertIn('data-kind="offers"', page)
+        self.assertNotIn("Noch keine Medien", page)
+        self.assertIn(f'max="{config.MAX_SECONDS}"', page)
+        self.assertEqual(self.viewer.get("/state").json["items"], [])
+        self.assertIn(f'data-limit="{config.UPLOAD_MIB}"', self.client.get("/mediathek").text)
+        design = self.client.get("/bildschirm").text
+        for value in (*config.EFFECTS, *config.CORNERS, *config.SIZES):
+            self.assertIn(f'<option value="{value}"', design)
+
     def test_session_after_clock_reset(self):
         with self.client.session_transaction() as session:
             session["last"] += 86400

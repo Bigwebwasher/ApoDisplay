@@ -33,7 +33,7 @@
 {% endif %}
 {% if feed.shop %}
 {% if not busy %}
-<p role="status"><span class="mea-state {{ level }}">{{ {'ok':'Angebote aktuell','empty':'Keine Angebote zur Anzeige','warning':'Aktualisierung fehlgeschlagen','paused':'Angebotswiedergabe ausgesetzt'}[level] }}</span>
+<p role="status"><span class="mea-state {{ level }}">{{ 'Abruf unterbrochen' if feed.running else {'ok':'Angebote aktuell','empty':'Keine Angebote zur Anzeige','warning':'Aktualisierung fehlgeschlagen','paused':'Angebotswiedergabe ausgesetzt'}[level] }}</span>
 {% if message %} · {{ message }}{% endif %}
 {% if feed.error and level == 'paused' %} · {{ feed.error }}{% endif %}</p>
 {% endif %}

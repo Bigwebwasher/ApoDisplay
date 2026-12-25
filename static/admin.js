@@ -26,7 +26,6 @@ let started = 0;
 let saving = false;
 
 function clock() {
-    if (!selected) return;
     $('#time').textContent = Math.floor(elapsed) + ' / ' + duration(selected) + ' Sek.';
     $('#progress').style.width = 100 * elapsed / duration(selected) + '%';
 }
@@ -54,14 +53,6 @@ function render() {
     document.querySelectorAll('.controls button').forEach(button => button.disabled = !visible.length);
     $('#play').textContent = playing ? 'Ⅱ' : '▶';
     $('#play').ariaLabel = playing ? 'Pause' : 'Abspielen';
-    $('#details').hidden = !selected;
-    $('#art img').hidden = !selected;
-    $('#art span').hidden = !!selected;
-    if (!selected) {
-        $('#time').textContent = '';
-        $('#progress').style.width = '0';
-        return;
-    }
     const src = '/image/' + selected.dataset.id + (page > 1 ? '-' + page : '');
     video.hidden = !film(selected);
     const frame = $('#art iframe');
@@ -104,7 +95,7 @@ function render() {
     if (pages(selected) > 1) $('#position').textContent += ' · Seite ' + page + ' von ' + pages(selected);
     $('#seconds').value = duration(selected);
     $('#minus').disabled = duration(selected) <= 1;
-    $('#plus').disabled = duration(selected) >= 3600;
+    $('#plus').disabled = duration(selected) >= Number($('#seconds').max);
     clock();
 }
 
@@ -237,7 +228,7 @@ $('#seconds').onchange = event => {
     const input = event.target;
     if (!input.reportValidity()) {
         input.value = duration(selected);
-        $('#note').textContent = 'Bitte eine ganze Zahl von 1 bis 3600 eingeben.';
+        $('#note').textContent = 'Bitte eine ganze Zahl von 1 bis ' + input.max + ' eingeben.';
     } else if (input.valueAsNumber !== duration(selected)) {
         save(selected, 'duration', input.valueAsNumber);
     }

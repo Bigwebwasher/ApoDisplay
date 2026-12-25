@@ -65,10 +65,12 @@ $('.library').onclick = event => {
 $('[type=file]').onchange = event => {
     $('output').textContent = event.target.files[0]?.name || 'Keine Datei ausgewählt';
 };
-$('#upload').onsubmit = event => {
-    if ($('[type=file]').files[0].size > 256 * 1024 ** 2) {
+const drop = $('#upload');
+drop.onsubmit = event => {
+    const limit = drop.dataset.limit;
+    if ($('[type=file]').files[0].size > limit * 1024 ** 2) {
         event.preventDefault();
-        alert('Bitte eine Datei bis 256 MiB wählen.');
+        alert('Bitte eine Datei bis ' + limit + ' MiB wählen.');
         return;
     }
     $('#upload button').disabled = true;
@@ -76,7 +78,6 @@ $('#upload').onsubmit = event => {
 };
 window.onpageshow = event => { if (event.persisted) location.reload(); };
 
-const drop = $('#upload');
 for (const type of ['dragover','drop']) {
     document.addEventListener(type, event => {
         if (event.dataTransfer.types.includes('Files')) event.preventDefault();

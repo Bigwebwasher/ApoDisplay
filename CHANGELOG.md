@@ -1,5 +1,12 @@
 # Versionshistorie
 
+## 0.9.1
+
+- Bei ausbleibendem oder abgebrochenem Angebotsabruf das Neuladen der Verwaltungsseite begrenzen und einen erneuten Versuch ermöglichen.
+- Die Fälligkeit alle fünf Minuten prüfen. Manuelle Abrufe starten weiterhin sofort. Für die Verarbeitung stehen bis zu zehn Minuten zur Verfügung.
+- Lange Produkttitel ohne produktspezifische Umschreibungen aufteilen.
+- Gemeinsame Grenzwerte und Gestaltungseinstellungen zentral pflegen und überholte Leerzustände entfernen.
+
 ## 0.9.0
 
 **Monatsangebote (Alpha)** – Die optionale Shopintegration ist experimentell. [Grenzen und Verhalten bei Ausfällen](docs/MONATSANGEBOTE.md)

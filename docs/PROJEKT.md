@@ -1,6 +1,6 @@
 # ApoDisplay – Handbuch
 
-[Kurzanleitung](../README.md) · [Tastenkürzel](#tastenkürzel) · [Terminalbefehle](#terminalbefehle) · [Diagnose](#dienste-und-diagnose) · [Installation](#neuinstallation-und-update) · [Bedienung](#bedienung) · [Monatsangebote (Alpha)](MONATSANGEBOTE.md) · [Wartung](#betrieb-und-wartung)
+[Kurzanleitung](../README.md) · [Entwicklungsgrundsätze](#entwicklungsgrundsätze) · [Tastenkürzel](#tastenkürzel) · [Terminalbefehle](#terminalbefehle) · [Diagnose](#dienste-und-diagnose) · [Installation](#neuinstallation-und-update) · [Bedienung](#bedienung) · [Monatsangebote (Alpha)](MONATSANGEBOTE.md) · [Wartung](#betrieb-und-wartung)
 
 ## Start und Installation
 
@@ -298,6 +298,17 @@ Ein Stromausfall während des Updates kann eine manuelle Reparatur erfordern.
 Direkte Aufrufe von deploy/install.sh umgehen diese Prüfungen und sind nur
 für die interne Installation vorgesehen.
 
+### Entwicklungsgrundsätze
+
+**Keep it simple. Always!** Im Zweifel gilt die einfachere Lösung.
+
+- So wenig Code wie möglich, so viel wie nötig. Bewährte Lösungen beibehalten.
+- Nur optimieren, wenn sich ein konkreter praktischer Vorteil benennen lässt. Zuverlässigkeit und Wartbarkeit haben Vorrang vor kleinen Ressourceneinsparungen.
+- Zusätzliche Abhängigkeiten nur einführen, wenn sie für die Aufgabe erforderlich sind. Keine vorsorglichen Erweiterungen für hypothetische Anforderungen.
+- Wenige verständliche Wiederholungen sind besser als eine komplizierte Abstraktion. Gemeinsam geltende Grenzwerte und Auswahlmöglichkeiten an einer Stelle pflegen.
+- Einstellungen auf tatsächlich benötigte Entscheidungen beschränken. Für überschaubare Datenmengen einfache Abläufe bevorzugen, etwa den vollständigen Angebotsabruf.
+- Änderungen mit den vorhandenen Tests absichern und die betroffene Dokumentation im selben Schritt aktualisieren.
+
 ### Release vorbereiten
 
 Bei Änderungen an Import, Zeitsteuerung, Wiedergabe oder Sicherung der Monatsangebote im selben Commit [MONATSANGEBOTE.md](MONATSANGEBOTE.md) und die betroffenen Tests aktualisieren. Vor jeder Veröffentlichung die beschriebenen Fristen und Fehlerfälle mit `angebote.py`, den systemd-Diensten, `playlist.py`, `static/display.js`, `backup.py` und `tests/test_offers.py` abgleichen. Den Alpha-Status in README, Handbuch, Änderungsprotokoll und Release-Hinweisen prüfen.
@@ -311,7 +322,7 @@ bash -n dist/install.sh
 
 Das Buildskript verpackt eine feste Liste von Programmdateien und gibt
 die SHA-256-Prüfsumme der fertigen Datei aus. Für ein stabiles Release
-müssen die Versionsnummer in config.py und der Tag (z. B. v0.9.0) übereinstimmen.
+müssen die Versionsnummer in config.py und der Tag (z. B. v0.9.1) übereinstimmen.
 Die erzeugte Datei dist/install.sh als Release-Datei mit dem Namen install.sh
 zusammen mit `SHA256SUMS` hochladen. Das gleichnamige Startskript im Projektstamm benötigt den ganzen
 Quellordner und eignet sich nicht als einzelne Release-Datei.

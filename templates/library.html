@@ -1,10 +1,10 @@
 <div class="top">
 <div><h1>Mediathek</h1><small>{{ items|length }} Dateien · Nur aktivierte Medien erscheinen auf dem Bildschirm.</small></div>
 </div>
-<form id="upload" method="post" action="/upload" enctype="multipart/form-data">
+<form id="upload" data-limit="{{ options.UPLOAD_MIB }}" method="post" action="/upload" enctype="multipart/form-data">
 {{ token() }}
 <div class="file"><label>Datei auswählen<input required type="file" name="image" accept=".jpg,.jpeg,.png,.webp,.pdf,.mp4,.mov,.webm,.m4v"></label><output>oder Datei hier ablegen</output></div>
-<small>JPG, PNG, WebP · PDF bis 50 Seiten<br>MP4, MOV, M4V, WebM bis 10 Min. · ohne Ton<br>Maximal 256 MiB pro Datei</small>
+<small>JPG, PNG, WebP · PDF bis {{ options.MAX_PAGES }} Seiten<br>MP4, MOV, M4V, WebM bis {{ options.MAX_VIDEO // 60 }} Min. · ohne Ton<br>Maximal {{ options.UPLOAD_MIB }} MiB pro Datei</small>
 <button class="add">Hochladen</button>
 <span role="status" hidden>Datei wird verarbeitet …</span>
 </form>

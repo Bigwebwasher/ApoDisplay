@@ -28,7 +28,7 @@ from PIL import Image, ImageOps
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from backup import Backups
-from config import VERSION, RESERVE
+from config import VERSION, RESERVE, LOGO_MP, valid_design
 from playlist import catalog
 import storage
 
@@ -266,17 +266,13 @@ def register(app, root, db, password, playlist):
             elif action == "reload":
                 cfg["reload"] = secrets.token_hex(8)
             elif action == "design":
-                if (
-                    request.form["effect"] not in ("none", "fade", "slide")
-                    or request.form["corner"] not in ("tl", "tr", "bl", "br")
-                    or request.form["size"] not in ("10", "14", "20")
-                ):
+                if not valid_design(request.form):
                     abort(400)
                 upload = request.files.get("logo")
                 if upload:
                     try:
                         with Image.open(upload, formats=["PNG", "JPEG", "WEBP"]) as img:
-                            if img.width * img.height > 12000000:
+                            if img.width * img.height > LOGO_MP * 1_000_000:
                                 raise ValueError()
                             img.thumbnail((1200, 600))
                             uid = secrets.token_hex(16)
@@ -286,7 +282,7 @@ def register(app, root, db, password, playlist):
                                 ImageOps.exif_transpose(img).convert("RGBA").save(path)
                                 install(path)
                     except (ValueError, Image.DecompressionBombError, OSError):
-                        flash("Bitte ein gültiges Logo bis 12 Megapixel auswählen.")
+                        flash(f"Bitte ein gültiges Logo bis {LOGO_MP} Megapixel auswählen.")
                         return redirect("/bildschirm")
                     if cfg["logo"]:
                         remove(cfg["logo"] + ".png")

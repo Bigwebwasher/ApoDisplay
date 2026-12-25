@@ -303,7 +303,7 @@ def change(root, action, value, rev):
                 raise ValueError("Vor einem Shopwechsel die bisherige Quelle entfernen.")
             if action == "unhide":
                 db.execute("DELETE FROM hidden")
-            db.execute("UPDATE source SET shop=?,due=0,error='',running=0", (url,))
+            db.execute("UPDATE source SET shop=?,due=0,error='',running=?", (url, int(time.time())))
         else:
             raise ValueError("Ungültige Aktion")
         db.execute("UPDATE source SET rev=rev+1")
@@ -321,7 +321,7 @@ def sync(root, read=fetch):
         if buffered(now):
             db.execute("UPDATE source SET running=0,due=?", (next_run(now),))
             return
-        db.execute("UPDATE source SET running=?,due=?", (now, now + 600))
+        db.execute("UPDATE source SET running=?,due=?", (now, now + 3600))
     try:
         import folien
         from storage import require_space
@@ -437,7 +437,10 @@ def register(app, root):
             hidden = db.execute("SELECT count(*) FROM hidden").fetchone()[0]
         now = int(time.time())
         level, message = status(state, now, rows)
-        busy = state["shop"] and (not state["due"] or (state["running"] and now < state["due"]))
+        # A queued request gets one minute to start, a running worker up to ten.
+        busy = state["running"] and 0 <= now - state["running"] < (600 if state["due"] else 60)
+        if state["running"] and not busy:
+            level, message = "warning", "Abruf nicht abgeschlossen. Bitte erneut versuchen oder Dienst prüfen."
         return render_template(
             "admin.html",
             angebote=True,

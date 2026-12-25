@@ -5,7 +5,7 @@ import angebote
 import operations
 import playlist
 import storage
-from config import MAX_UPLOAD
+import config
 import subprocess
 from threading import Lock
 import secrets
@@ -38,7 +38,7 @@ def create_app(directory=None):
         key.write_bytes(secrets.token_bytes(32))
     app.config.update(
         SECRET_KEY=key.read_bytes(),
-        MAX_CONTENT_LENGTH=MAX_UPLOAD + 1024**2,
+        MAX_CONTENT_LENGTH=config.MAX_UPLOAD + 1024**2,
         SESSION_COOKIE_NAME="apodisplay",
         SESSION_COOKIE_SAMESITE="Strict",
     )
@@ -48,6 +48,7 @@ def create_app(directory=None):
         if file.exists():
             file.chmod(0o600)
 
+    app.jinja_env.globals["options"] = config
     auth.register(app, password)
     angebote.register(app, root)
 
@@ -107,7 +108,7 @@ def create_app(directory=None):
 
     @app.errorhandler(413)
     def too_large(error):
-        flash("Die Datei ist zu groß. Maximal 256 MiB pro Datei.")
+        flash(f"Die Datei ist zu groß. Maximal {config.UPLOAD_MIB} MiB pro Datei.")
         return redirect("/bildschirm" if request.endpoint == "screen" else "/mediathek")
 
     def media():
