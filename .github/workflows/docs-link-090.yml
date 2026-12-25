@@ -1,0 +1,28 @@
+name: Bestehenden Dokumentationslink für v0.9.0 korrigieren
+on:
+  push:
+    branches: [codex/docs-link-090]
+permissions:
+  contents: write
+jobs:
+  notes:
+    if: github.repository == 'Bigwebwasher/ApoDisplay'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Nur Link im vorhandenen Beschreibungstext anpassen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          api = 'repos/Bigwebwasher/ApoDisplay/releases/'
+          data = json.loads(subprocess.check_output(['gh','api',api+'tags/v0.9.0']))
+          assert data['tag_name']=='v0.9.0'
+          url = 'https://github.com/Bigwebwasher/ApoDisplay/blob/main/'
+          old = url + 'MONATSANGEBOTE.md'
+          assert data['body'].count(old)==1
+          body = data['body'].replace(old,url+'docs/MONATSANGEBOTE.md')
+          result = subprocess.check_output(['gh','api',api+str(data['id']),'-X','PATCH','-f','body='+body])
+          assert json.loads(result)['body']==body
+          PY
