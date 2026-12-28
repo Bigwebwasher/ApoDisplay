@@ -4,6 +4,10 @@ ApoDisplay spielt Bilder, PDFs und Videos auf einem Mini-PC im Vollbild ab. Die 
 
 [Handbuch](docs/PROJEKT.md) · [Tastenkürzel](docs/PROJEKT.md#tastenkürzel) · [Terminalbefehle](docs/PROJEKT.md#terminalbefehle) · [Fehlersuche](docs/PROJEKT.md#dienste-und-diagnose) · [Versionshistorie](CHANGELOG.md) · [MIT-Lizenz](LICENSE)
 
+| Wiedergabeliste | Bildschirmsteuerung |
+| :---: | :---: |
+| [![Wiedergabeliste mit deaktivierten Monatsangeboten, Anzeigedauer und Bildschirmvorschau](docs/screenshots/wiedergabeliste.png)](docs/screenshots/wiedergabeliste.png) | [![Bildschirmsteuerung mit Pause, Schwarzbild, Übergang, Logo und Kioskstart](docs/screenshots/bildschirm.png)](docs/screenshots/bildschirm.png) |
+
 ## Installation
 
 Benötigt werden Ubuntu Server 26.04 LTS (ARM64 oder x86-64), ein Grafikausgang, Python 3, systemd, `curl`, Internetzugang und sudo-Rechte. Die Installation erfolgt direkt auf dem System ohne Desktopumgebung.

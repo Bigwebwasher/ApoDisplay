@@ -356,6 +356,8 @@ Ubuntu-Paketquellen. Die Suche nach Software-Updates erfolgt nur auf Anforderung
 
 ## Bedienung
 
+![Wiedergabeliste mit deaktivierten Monatsangeboten, Anzeigedauer und Bildschirmvorschau](screenshots/wiedergabeliste.png)
+
 1. Im Browser `http://SERVER-IP:8080/` öffnen und anmelden.
 2. „Mediathek“ öffnen, „Datei auswählen“ und „Hochladen“ anklicken.
    Alternativ eine Datei in den gestrichelten Bereich ziehen, um sie sofort hochzuladen. Pro Import ist eine Datei bis 256 MiB möglich. Die Seite geöffnet lassen,
@@ -395,6 +397,8 @@ Ubuntu-Paketquellen. Die Suche nach Software-Updates erfolgt nur auf Anforderung
 - Die Mediathek speichert die Wiedergabefassungen. Originale separat aufbewahren.
 
 ## Bildschirm und System
+
+![Bildschirmsteuerung mit Pause, Schwarzbild, Übergang, Logo und Kioskstart](screenshots/bildschirm.png)
 
 - „Bildschirm“ steuert alle geöffneten Anzeigen. Die Vorschau der Liste bleibt unabhängig.
   Pause hält die Position. Schwarzbild blendet auch das Logo aus und hält
